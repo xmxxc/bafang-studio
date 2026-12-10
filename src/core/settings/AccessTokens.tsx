@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { core } from '../client';
+import { core, mcpHref } from '../client';
 import { errorText } from './errors';
 
 type Token = {
@@ -21,6 +21,8 @@ export default function AccessTokens() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
+  const agentPrompt = `请帮我把八方来财接入当前 MCP 客户端，使用 Streamable HTTP 连接 ${mcpHref()}。请用本机环境变量 BAFANG_MCP_TOKEN 提供 Bearer 令牌。如果还没设置，请指导我在本机私下填入令牌；聊天中只使用变量名。连接后调用 watchlist_list 列出我的自选基金，验证只需查询。`;
   const load = async () => {
     const result = await core<{ items: Token[] }>('/v1/me/access-tokens');
     setItems(result.items);
@@ -185,6 +187,27 @@ export default function AccessTokens() {
           </button>
         </div>
       )}
+      <details className="border-t border-[var(--app-shell-line)] pt-3 text-sm">
+        <summary className="cursor-pointer font-medium">如何让 Agent 连接？</summary>
+        <p className="my-3 select-text break-words leading-relaxed">{agentPrompt}</p>
+        <button
+          type="button"
+          className="method-action"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(agentPrompt);
+              setCopyStatus('已复制，可以粘贴给 Agent。');
+            } catch {
+              setCopyStatus('请选中上方提示词，手动复制。');
+            }
+          }}
+        >
+          复制提示词
+        </button>
+        <span role="status" className="text-[var(--app-shell-muted)]">
+          {copyStatus}
+        </span>
+      </details>
     </section>
   );
 }
