@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { getSettlementDate } from '../fundDayChange';
-import { roundMoney } from '../rebalanceUtils';
 
 /**
  * 验证结算日计算逻辑——在途资金在 settlementDate 到达时才确认
@@ -72,7 +71,7 @@ describe('getUnsettledOutShares 逻辑', () => {
     const unsettled = txs.reduce((sum, tx) => {
       if (tx.settled) return sum;
       if (tx.type === 'sell') return sum + tx.amount;
-      const outShares = (tx as any).outShares ?? tx.amount ?? 0;
+      const outShares = tx.outShares ?? tx.amount ?? 0;
       if (tx.type === 'transferOut') return sum + outShares;
       return sum;
     }, 0);

@@ -10,10 +10,6 @@
  *   GET/POST /api-gateway/em-pingzhong/*                → 代理到 fund.eastmoney.com
  */
 
-interface Env {
-  // 无需绑定 KV 或 secret，纯代理
-}
-
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
@@ -141,7 +137,7 @@ async function handleRouteProxy(path: string, request: Request): Promise<Respons
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
 
     // CORS preflight

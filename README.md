@@ -2,7 +2,7 @@
 
 本地优先、隐私至上的基金管理应用，帮助用户聚合管理基金持仓、查看收益分析。
 
-[Github Pages 在线演示](https://gp.hrfuqiang.top/fund-manager/)
+[网页版部署说明](docs/studio-deployment.md)
 
 <details>
 <summary>桌面端界面展示</summary>
@@ -60,7 +60,7 @@
 | 动画     | Framer Motion         |
 | 本地存储 | Dexie（IndexedDB）    |
 | 图标     | Lucide React          |
-| 部署     | GitHub Pages（自动）  |
+| 部署     | Caddy 静态站  |
 
 ## 架构总览
 
@@ -182,23 +182,7 @@ pnpm preview
 
 ## 部署
 
-项目已配置 GitHub Actions，推送到 `main` 或 `v2` 分支后会自动构建并部署到 GitHub Pages。
-
-默认会根据仓库名自动推导 Vite `base` 路径：
-
-- 用户主页仓库（`<owner>.github.io`）→ `/`
-- 项目仓库（普通仓库）→ `/<repo-name>/`
-
-如需手动覆盖，可在 **Settings → Secrets and variables → Actions → Variables** 配置：
-
-- `PAGES_BASE_PATH`：自定义 base（例如 `/` 或 `/my-app/`）
-- `PAGES_CNAME`：可选，自定义域名（例如 `example.com`）
-
-### 首次启用 GitHub Pages
-
-1. 进入 GitHub 仓库 **Settings → Pages**
-2. **Source** 选择 **GitHub Actions**
-3. 推送代码到 `main` 或 `v2` 分支即可触发部署
+每个 PR 和 main 提交都会运行校验并生成静态产物。启用 CD 后，main 的产物通过 SSH 部署至 VPS，由 Caddy 提供网页及同源 API。详见[部署说明](docs/studio-deployment.md)。
 
 ## Telegram/QQ 定时分析 Worker
 
@@ -287,7 +271,7 @@ pnpm preview
 
 ### iOS（Safari）
 
-1. 用 **Safari** 打开 `https://gp.hrfuqiang.top/fund-manager/`
+1. 用 **Safari** 打开已部署的网页版网址
 2. 点击底部工具栏中间的 **分享** 按钮（方框箭头图标）
 3. 在分享菜单中滑动找到 **「添加到主屏幕」**（Add to Home Screen）
 4. 确认应用名称后点击右上角 **「添加」**
@@ -297,7 +281,7 @@ pnpm preview
 
 ### Android（Chrome / Edge）
 
-1. 用 Chrome 或 Edge 打开 `https://gp.hrfuqiang.top/fund-manager/`
+1. 用 Chrome 或 Edge 打开已部署的网页版网址
 2. 点击地址栏右侧或底部菜单中的 **⋮** → **「添加到主屏幕」** 或 **「安装应用」**
 3. 按提示确认即可
 
@@ -306,7 +290,7 @@ pnpm preview
 ```
 fund-manager/
 ├── .github/workflows/  # CI/CD 配置
-│   └── deploy.yml      # GitHub Pages 部署工作流
+│   └── deploy.yml      # 网页校验与静态发布工作流
 ├── src/                # 前端源码
 │   ├── assets/         # 由 Vite 处理的图片等资源
 │   ├── components/     # React 组件、页面、弹窗与组件测试
