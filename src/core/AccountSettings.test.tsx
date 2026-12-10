@@ -1,0 +1,126 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import AccountSettings from './AccountSettings';
+import { core, CoreError } from './client';
+import type * as ClientModule from './client';
+
+vi.mock('./client', async (original) => ({
+  ...(await original<typeof ClientModule>()),
+  core: vi.fn(),
+  coreHref: (path: string) => path,
+}));
+vi.mock('./LegacyMigration', () => ({ default: () => <div>迁移内容</div> }));
+const mockedCore = vi.mocked(core);
+const token = {
+  id: 't1',
+  name: '助手',
+  scope: 'read',
+  createdAt: '2026-01-01T00:00:00Z',
+  lastUsedAt: null,
+  revokedAt: null,
+};
+beforeEach(() => {
+  mockedCore.mockReset();
+  mockedCore.mockImplementation(async (path) => {
+    if (path === '/v1/me/login-methods')
+      return { items: [{ type: 'email', display: 'a***@example.com' }] } as never;
+    if (path === '/v1/me/access-tokens') return { items: [] } as never;
+    if (path === '/v1/me/deletion') return { pending: false, deleteAt: null } as never;
+    return undefined as never;
+  });
+});
+it('通过邮箱验证码关联，并展示解绑最后一种方式的真实错误', async () => {
+  mockedCore.mockImplementation(async (path, opts) => {
+    if (path.includes('login-methods/email')) throw new CoreError(409, 'login_method_last', '失败');
+    if (path === '/v1/me/login-methods')
+      return { items: [{ type: 'email', display: 'a***@example.com' }] } as never;
+    if (path === '/v1/me/access-tokens') return { items: [] } as never;
+    if (path === '/v1/me/deletion') return { pending: false, deleteAt: null } as never;
+    if (path === '/v1/auth/email/link' && opts?.method === 'POST') return {} as never;
+    return undefined as never;
+  });
+  render(<AccountSettings account={{ id: '1' }} onLogout={vi.fn()} onChange={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText('关联邮箱'), { target: { value: 'a@example.com' } });
+  fireEvent.click(screen.getByText('发送验证码'));
+  await waitFor(() =>
+    expect(mockedCore).toHaveBeenCalledWith('/v1/auth/email/link/request', {
+      method: 'POST',
+      body: { email: 'a@example.com' },
+    }),
+  );
+  fireEvent.change(screen.getByLabelText('邮箱验证码'), { target: { value: '123456' } });
+  fireEvent.click(screen.getByRole('button', { name: '关联邮箱' }));
+  await waitFor(() =>
+    expect(mockedCore).toHaveBeenCalledWith('/v1/auth/email/link', {
+      method: 'POST',
+      body: { email: 'a@example.com', code: '123456' },
+    }),
+  );
+  fireEvent.click(await screen.findByText('解绑邮箱'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('至少需要保留一种登录方式');
+});
+it('创建只读令牌，仅展示一次并在关闭时移除', async () => {
+  mockedCore.mockImplementation(async (path, opts) => {
+    if (path === '/v1/me/access-tokens' && opts?.method === 'POST')
+      return { item: token, token: 'secret-once' } as never;
+    if (path === '/v1/me/access-tokens') return { items: [] } as never;
+    if (path === '/v1/me/login-methods') return { items: [] } as never;
+    if (path === '/v1/me/deletion') return { pending: false, deleteAt: null } as never;
+    return undefined as never;
+  });
+  render(<AccountSettings account={{ id: '1' }} onLogout={vi.fn()} onChange={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText('令牌名称'), { target: { value: '助手' } });
+  fireEvent.click(screen.getByText('创建令牌'));
+  expect(await screen.findByText('secret-once')).toBeInTheDocument();
+  expect(mockedCore).toHaveBeenCalledWith('/v1/me/access-tokens', {
+    method: 'POST',
+    body: { name: '助手', scope: 'read' },
+  });
+  fireEvent.click(screen.getByText('关闭'));
+  expect(screen.queryByText('secret-once')).not.toBeInTheDocument();
+});
+it('注销需要输入确认，失败的退出不会伪报成功', async () => {
+  const logout = vi.fn();
+  mockedCore.mockImplementation(async (path) => {
+    if (path === '/v1/auth/logout') throw new Error('offline');
+    if (path === '/v1/me/login-methods' || path === '/v1/me/access-tokens')
+      return { items: [] } as never;
+    if (path === '/v1/me/deletion') return { pending: false, deleteAt: null } as never;
+    return undefined as never;
+  });
+  render(<AccountSettings account={{ id: '1' }} onLogout={logout} onChange={vi.fn()} />);
+  fireEvent.click(screen.getByText('退出登录'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('网络请求失败');
+  expect(logout).not.toHaveBeenCalled();
+  const confirm = await screen.findByRole('button', { name: '确认注销账户' });
+  expect(confirm).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('输入“注销账户”以确认'), {
+    target: { value: '注销账户' },
+  });
+  fireEvent.click(confirm);
+  await waitFor(() =>
+    expect(mockedCore).toHaveBeenCalledWith('/v1/me/deletion', {
+      method: 'POST',
+      body: { confirm: true },
+    }),
+  );
+  await waitFor(() => expect(logout).toHaveBeenCalled());
+});
+it('写入令牌需要明确授权，小程序绑定码过期后不再显示', async () => {
+  mockedCore.mockImplementation(async (path) => {
+    if (path === '/v1/auth/bind-code')
+      return { code: '123456', expiresAt: '2000-01-01T00:00:00Z' } as never;
+    if (path === '/v1/me/login-methods' || path === '/v1/me/access-tokens')
+      return { items: [] } as never;
+    if (path === '/v1/me/deletion') return { pending: false, deleteAt: null } as never;
+    return undefined as never;
+  });
+  render(<AccountSettings account={{ id: '1' }} onLogout={vi.fn()} onChange={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText('令牌名称'), { target: { value: '记账助手' } });
+  fireEvent.change(screen.getByLabelText('权限'), { target: { value: 'write' } });
+  expect(screen.getByText('创建令牌')).toBeDisabled();
+  fireEvent.click(screen.getByLabelText('我确认允许此令牌记账'));
+  expect(screen.getByText('创建令牌')).toBeEnabled();
+  fireEvent.click(screen.getByText('生成小程序绑定码'));
+  expect(await screen.findByText('绑定码已过期，请重新生成。')).toBeInTheDocument();
+  expect(screen.queryByText('123456')).not.toBeInTheDocument();
+});

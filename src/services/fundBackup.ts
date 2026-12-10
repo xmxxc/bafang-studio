@@ -1,5 +1,10 @@
 import type { Account, Fund, WatchlistItem, InvestmentPlan } from '../types';
-import type { InvestmentProfileSnapshot } from './aiAnalysis';
+interface InvestmentProfileSnapshot {
+  riskTolerance?: string;
+  investmentHorizon?: string;
+  externalAssets?: string;
+  notes?: string;
+}
 
 export interface FundBackupPayload {
   version: number;

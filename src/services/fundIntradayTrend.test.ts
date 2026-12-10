@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calcFundIntradayTrend } from './fundIntradayTrend';
-import { calcWeightedChangePct } from './fundQuotePipeline';
-import type { IntradayPoint } from './api';
+import type { IntradayPoint } from './fundIntradayTrend';
 import type { EquityHolding } from '../types';
 
 const makePoints = (timesAndPrices: [string, number][]): IntradayPoint[] =>
@@ -335,7 +334,7 @@ describe('calcFundIntradayTrend', () => {
     });
   });
 
-  it('consistency: last point implied change matches calcWeightedChangePct', () => {
+  it('last point reflects the change weighted by each holding', () => {
     // 模拟场景：2 只持仓个股，各有不同的前收盘价和日内走势
     // Stock A: prevClose=10.0, 09:30=10.5(gap+5%), 09:31=11.0 → pct=+10%
     // Stock B: prevClose=20.0, 09:30=19.6(gap-2%), 09:31=19.0 → pct=-5%
@@ -351,7 +350,7 @@ describe('calcFundIntradayTrend', () => {
     };
     const holdings = [holding('000001', 60), holding('000002', 40)];
 
-    // 构建 quote pct map（与 calcWeightedChangePct 配合使用）
+    // 个股报价相较前收的涨跌幅
     const quotePctMap = { '000001': 10.0, '000002': -5.0 };
 
     // 从 pct + 最新价 反推 prevClose（与 FundDetail 中 quotes 的计算方式一致）
@@ -367,18 +366,17 @@ describe('calcFundIntradayTrend', () => {
 
     const lastNav = 2.0;
     const trendResult = calcFundIntradayTrend(intradayData, holdings, lastNav, stockPrevCloseMap);
-    const pipelineResult = calcWeightedChangePct(holdings, quotePctMap);
+    const expectedChange = 0.6 * 10 + 0.4 * -5;
 
     expect(trendResult.length).toBeGreaterThan(0);
-    expect(pipelineResult).not.toBeNull();
 
-    // 图表最后一点的隐含涨跌幅应 = calcWeightedChangePct 的结果
+    // 图表尾点应反映 60% 与 40% 两个持仓权重
     const lastPoint = trendResult[trendResult.length - 1];
     const impliedChangePct = ((lastPoint.estimatedNav - lastNav) / lastNav) * 100;
-    expect(impliedChangePct).toBeCloseTo(pipelineResult!);
+    expect(impliedChangePct).toBeCloseTo(expectedChange);
 
     // 验证具体数值：weighted = 0.6×10 + 0.4×(-5) = 6 - 2 = 4%
-    expect(pipelineResult).toBeCloseTo(4.0);
+    expect(impliedChangePct).toBeCloseTo(4.0);
     expect(lastPoint.estimatedNav).toBeCloseTo(lastNav * 1.04);
   });
 
