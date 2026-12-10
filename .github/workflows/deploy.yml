@@ -55,6 +55,7 @@ jobs:
       - name: 上传已验收产物并切换站点
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           SSH_HOST_KEYS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
           SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
@@ -62,6 +63,12 @@ jobs:
           SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
         run: |
           set -euo pipefail
+          # 同时推送多个提交时，较早提交的验证可能最后才结束。
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "main 已前进，跳过此历史产物。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           : "${SSH_KEY:?}" "${SSH_HOST_KEYS:?}" "${SSH_HOST:?}" "${SSH_USER:?}"
           sshdir=$(mktemp -d)
           trap 'rm -rf -- "$sshdir"' EXIT
