@@ -12,6 +12,15 @@ type Token = {
 };
 const button =
   'rounded-xl px-4 py-2 text-sm font-medium bg-[var(--color-primary)] text-white disabled:opacity-50';
+function connectionPrompt(token?: string) {
+  const credential = token
+    ? `请将以下令牌保存到本机凭据配置，并通过 BAFANG_MCP_TOKEN 作为 Bearer 令牌使用。仅向该 MCP 服务发送令牌，回复中请省略令牌原文。令牌值为：
+${token}
+`
+    : '请用本机环境变量 BAFANG_MCP_TOKEN 提供 Bearer 令牌。如果还没设置，请指导我在本机私下填入令牌；聊天中只使用变量名。';
+  return `请帮我把八方来财接入当前 MCP 客户端，使用 Streamable HTTP 连接 ${mcpHref()}。${credential}连接后调用 watchlist_list 列出我的自选基金，验证只需查询。`;
+}
+
 export default function AccessTokens() {
   const [items, setItems] = useState<Token[] | null>(null);
   const [name, setName] = useState('');
@@ -22,7 +31,7 @@ export default function AccessTokens() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
-  const agentPrompt = `请帮我把八方来财接入当前 MCP 客户端，使用 Streamable HTTP 连接 ${mcpHref()}。请用本机环境变量 BAFANG_MCP_TOKEN 提供 Bearer 令牌。如果还没设置，请指导我在本机私下填入令牌；聊天中只使用变量名。连接后调用 watchlist_list 列出我的自选基金，验证只需查询。`;
+  const agentPrompt = connectionPrompt();
   const load = async () => {
     const result = await core<{ items: Token[] }>('/v1/me/access-tokens');
     setItems(result.items);
@@ -164,6 +173,9 @@ export default function AccessTokens() {
         >
           <p>请立即复制令牌，关闭后无法再次查看。</p>
           <code className="block break-all">{secret}</code>
+          <p className="text-sm">
+            含令牌的提示词仅供你信任的 Agent 使用，粘贴后对话记录可能保留令牌。
+          </p>
           <button
             type="button"
             className={button}
@@ -175,6 +187,20 @@ export default function AccessTokens() {
             }
           >
             复制令牌
+          </button>{' '}
+          <button
+            type="button"
+            className="method-action"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(connectionPrompt(secret));
+                setNotice('已复制含令牌的提示词。');
+              } catch {
+                setError('复制失败。可手动复制上方令牌，配合下方的通用提示词使用。');
+              }
+            }}
+          >
+            复制含令牌的提示词
           </button>{' '}
           <button
             type="button"

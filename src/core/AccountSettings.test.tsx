@@ -101,6 +101,37 @@ it('创建只读令牌，仅展示一次并在关闭时移除', async () => {
   fireEvent.click(screen.getByText('关闭'));
   expect(screen.queryByText('secret-once')).not.toBeInTheDocument();
 });
+it('仅在新令牌窗口按用户选择复制含令牌的提示词', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  mockedCore.mockImplementation(async (path, opts) => {
+    if (path === '/v1/me/access-tokens' && opts?.method === 'POST')
+      return { item: token, token: 'fixture-personal-token' } as never;
+    if (path === '/v1/me/deletion') return { pending: false, deleteAt: null } as never;
+    return { items: [] } as never;
+  });
+  try {
+    render(<AccountSettings account={{ id: '1' }} onLogout={vi.fn()} onChange={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('令牌名称'), { target: { value: '助手' } });
+    fireEvent.click(screen.getByRole('button', { name: '创建令牌' }));
+    const copy = await screen.findByRole('button', { name: '复制含令牌的提示词' });
+    expect(writeText).not.toHaveBeenCalled();
+    fireEvent.click(copy);
+    await screen.findByText('已复制含令牌的提示词。');
+    const filled = writeText.mock.calls[0][0];
+    expect(filled).toContain(window.location.origin + '/mcp');
+    expect(filled).toContain('fixture-personal-token');
+    expect(filled).toContain('watchlist_list');
+    fireEvent.click(screen.getByText('如何让 Agent 连接？'));
+    fireEvent.click(screen.getByText('复制提示词'));
+    await screen.findByText('已复制，可以粘贴给 Agent。');
+    expect(writeText.mock.calls[1][0]).not.toContain('fixture-personal-token');
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }));
+    expect(screen.queryByRole('button', { name: '复制含令牌的提示词' })).not.toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 it('注销需要输入确认，失败的退出不会伪报成功', async () => {
   const logout = vi.fn();
   mockedCore.mockImplementation(async (path) => {
