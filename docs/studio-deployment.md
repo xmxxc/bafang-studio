@@ -21,3 +21,8 @@
 ```
 
 每次成功部署在 releases 下留下独立目录，current 指向当前版本。解包失败会保留正在提供服务的版本。在测试机可将构建目录打包，经标准输入交给激活脚本，设置 STUDIO_RELEASE_ROOT 为测试站专用目录。验收时分别查看首页静态资源和同源 /v1/health。回滚时选择已验证的历史目录，创建指向它的临时符号链接，再用 mv -Tf 将临时链接替换 current。
+## GitHub 账户关联
+
+生产网页从 `https://bafang.xmxit.cn/` 发起授权。GitHub OAuth App 的 Authorization callback URL 和 core 的 `GITHUB_CALLBACK_URL` 需同时使用 `https://bafang.xmxit.cn/v1/auth/github/callback`，让回调能读取发起授权时的浏览器会话。core 的 `GITHUB_LOGIN_REDIRECT_URL` 使用网页首页 `https://bafang.xmxit.cn/`。个人设置发起的关联会返回设置页并重新读取登录方式。小程序继续使用自己的 API 域名。
+
+修改域名时，同时核对 GitHub 应用登记和 core 的两项配置。分别从登录页和已登录账户的个人设置完成一次授权，检查最终页面和实际关联状态。

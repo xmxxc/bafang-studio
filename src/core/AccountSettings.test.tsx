@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AccountSettings from './AccountSettings';
-import { core, CoreError } from './client';
+import { core } from './client';
 import type * as ClientModule from './client';
 
 vi.mock('./client', async (original) => ({
@@ -28,18 +28,27 @@ beforeEach(() => {
     return undefined as never;
   });
 });
-it('通过邮箱验证码关联，并展示解绑最后一种方式的真实错误', async () => {
+it('只给未绑定的邮箱展示表单，绑定成功后重新读取登录方式', async () => {
+  let linked = false;
   mockedCore.mockImplementation(async (path, opts) => {
-    if (path.includes('login-methods/email')) throw new CoreError(409, 'login_method_last', '失败');
     if (path === '/v1/me/login-methods')
-      return { items: [{ type: 'email', display: 'a***@example.com' }] } as never;
+      return {
+        items: [
+          { type: 'wechat', display: '微信用户 internal-id' },
+          ...(linked ? [{ type: 'email', display: 'a@example.com' }] : []),
+        ],
+      } as never;
     if (path === '/v1/me/access-tokens') return { items: [] } as never;
     if (path === '/v1/me/deletion') return { pending: false, deleteAt: null } as never;
-    if (path === '/v1/auth/email/link' && opts?.method === 'POST') return {} as never;
+    if (path === '/v1/auth/email/link' && opts?.method === 'POST') linked = true;
     return undefined as never;
   });
   render(<AccountSettings account={{ id: '1' }} onLogout={vi.fn()} onChange={vi.fn()} />);
-  fireEvent.change(screen.getByLabelText('关联邮箱'), { target: { value: 'a@example.com' } });
+  fireEvent.click(await screen.findByRole('button', { name: '关联邮箱' }));
+  expect(screen.queryByText(/internal-id/)).not.toBeInTheDocument();
+  expect(screen.queryByText('生成小程序绑定码')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '解绑微信' })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('邮箱地址'), { target: { value: 'a@example.com' } });
   fireEvent.click(screen.getByText('发送验证码'));
   await waitFor(() =>
     expect(mockedCore).toHaveBeenCalledWith('/v1/auth/email/link/request', {
@@ -48,15 +57,29 @@ it('通过邮箱验证码关联，并展示解绑最后一种方式的真实错�
     }),
   );
   fireEvent.change(screen.getByLabelText('邮箱验证码'), { target: { value: '123456' } });
-  fireEvent.click(screen.getByRole('button', { name: '关联邮箱' }));
+  fireEvent.click(screen.getByRole('button', { name: '确认关联邮箱' }));
   await waitFor(() =>
     expect(mockedCore).toHaveBeenCalledWith('/v1/auth/email/link', {
       method: 'POST',
       body: { email: 'a@example.com', code: '123456' },
     }),
   );
-  fireEvent.click(await screen.findByText('解绑邮箱'));
-  expect(await screen.findByRole('alert')).toHaveTextContent('至少需要保留一种登录方式');
+  expect(await screen.findByText('解绑邮箱')).toBeInTheDocument();
+  expect(screen.queryByLabelText('邮箱地址')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '关联邮箱' })).not.toBeInTheDocument();
+});
+it('读取失败时支持重试，已关联 GitHub 不重复展示授权入口', async () => {
+  const load = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValue({ items: [{ type: 'github', display: '示例账户' }] });
+  mockedCore.mockImplementation(async (path) =>
+    path === '/v1/me/login-methods' ? load() : ({ items: [] } as never),
+  );
+  render(<AccountSettings account={{ id: '1' }} onLogout={vi.fn()} onChange={vi.fn()} />);
+  fireEvent.click(await screen.findByRole('button', { name: '重试登录方式' }));
+  expect(await screen.findByText('示例账户')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: '关联 GitHub' })).not.toBeInTheDocument();
 });
 it('创建只读令牌，仅展示一次并在关闭时移除', async () => {
   mockedCore.mockImplementation(async (path, opts) => {
@@ -120,7 +143,9 @@ it('写入令牌需要明确授权，小程序绑定码过期后不再显示', a
   expect(screen.getByText('创建令牌')).toBeDisabled();
   fireEvent.click(screen.getByLabelText('我确认允许此令牌记账'));
   expect(screen.getByText('创建令牌')).toBeEnabled();
+  fireEvent.click(await screen.findByRole('button', { name: '关联微信' }));
   fireEvent.click(screen.getByText('生成小程序绑定码'));
   expect(await screen.findByText('绑定码已过期，请重新生成。')).toBeInTheDocument();
   expect(screen.queryByText('123456')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '检查关联状态' })).toBeEnabled();
 });
