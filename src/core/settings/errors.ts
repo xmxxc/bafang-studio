@@ -1,6 +1,8 @@
 import { CoreError } from '../client';
 
 const errors: Record<string, string> = {
+  access_token_encryption_not_configured: '令牌保存服务尚未配置，请联系管理员。',
+  access_token_not_revealable: '旧版令牌无法恢复原文。如需再次查看，请创建新令牌。',
   login_method_last: '至少需要保留一种登录方式。',
   login_method_not_found: '该登录方式已经解绑。',
   login_method_conflict: '该登录方式已关联其他有持仓的账户。',
