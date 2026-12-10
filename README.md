@@ -24,6 +24,8 @@ pnpm build
 
 构建默认输出到 `dist`，可用 `VITE_BUILD_OUT_DIR` 指定目录，用 `VITE_BASE_PATH` 指定站点基础路径。构建包含供核对部署版本的 `version.json`。仓库包含已生成的接口类型，更新时运行 `pnpm generate:core-schema`，也可以传入本地 OpenAPI 文件。
 
+每个 PR 和 main 提交都运行校验并生成静态产物。启用 CD 后，main 的产物通过 SSH 部署，由 Caddy 提供网页及同源 API。[部署说明](docs/studio-deployment.md)
+
 ## 账号与迁移
 
 在「个人设置」管理验证码登录、已关联方式和小程序绑定码。首次创建 MCP 令牌时复制并妥善保存，授予写权限的令牌可以记账。旧浏览器用户可在设置中预览本地账本，备份、核对目标账号及逐项结果后再导入。[网页工作台规格](docs/studio-core.md)
