@@ -1,0 +1,177 @@
+.core-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--app-shell-line);
+}
+.core-header__inner {
+  max-width: 80rem;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.core-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--app-shell-ink);
+}
+.core-header__account {
+  margin-left: auto;
+  color: var(--app-shell-muted);
+  font-size: 0.8rem;
+}
+.core-theme {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--app-shell-line);
+  border-radius: 50%;
+  color: var(--app-shell-ink);
+}
+.core-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 50;
+  border-top: 1px solid var(--app-shell-line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.core-nav > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 64rem;
+  margin: auto;
+  padding: 0.25rem 0.5rem;
+}
+.core-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  color: var(--app-shell-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.core-nav button.active {
+  color: var(--app-shell-accent);
+  background: var(--app-shell-panel-strong);
+}
+.core-auth-shell {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  color: var(--app-shell-ink);
+}
+.core-login,
+.core-session-error {
+  position: relative;
+  width: min(100%, 27rem);
+  padding: 2rem;
+  border-radius: 1.5rem;
+}
+.core-login__intro h1,
+.core-session-error h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.4rem 0;
+}
+.core-login__intro p,
+.core-session-error p,
+.core-login__other p {
+  color: var(--app-shell-muted);
+  font-size: 0.875rem;
+}
+.core-kicker {
+  color: var(--app-shell-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+.core-login__form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.core-login__form label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+.core-login__form input {
+  min-width: 0;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--app-shell-line);
+  border-radius: 0.75rem;
+  background: var(--app-shell-panel-strong);
+  color: var(--app-shell-ink);
+}
+.core-code-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.core-code-row button {
+  flex: none;
+  color: var(--app-shell-accent);
+  font-size: 0.8rem;
+}
+.core-primary,
+.core-secondary {
+  display: block;
+  width: 100%;
+  text-align: center;
+  border-radius: 0.75rem;
+  padding: 0.7rem;
+  font-weight: 600;
+}
+.core-primary {
+  margin-top: 0.75rem;
+  background: var(--app-shell-accent);
+  color: white;
+}
+.core-secondary {
+  border: 1px solid var(--app-shell-line);
+  color: var(--app-shell-ink);
+}
+.core-login__other {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+.core-notice,
+.core-error {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+.core-error {
+  color: #dc2626;
+}
+.core-qr {
+  text-align: center;
+}
+.core-qr img {
+  width: 12rem;
+  margin: auto;
+}
+.core-qr button {
+  margin: 0.5rem;
+  color: var(--app-shell-accent);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.core-auth-content {
+  align-items: center;
+  justify-content: center;
+  min-height: auto;
+  width: 100%;
+}

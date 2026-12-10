@@ -1,0 +1,190 @@
+import { useEffect, useState } from 'react';
+import { core } from '../client';
+import { errorText } from './errors';
+
+type Token = {
+  id: string;
+  name: string;
+  scope: 'read' | 'write';
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+};
+const button =
+  'rounded-xl px-4 py-2 text-sm font-medium bg-[var(--color-primary)] text-white disabled:opacity-50';
+export default function AccessTokens() {
+  const [items, setItems] = useState<Token[] | null>(null);
+  const [name, setName] = useState('');
+  const [scope, setScope] = useState<'read' | 'write'>('read');
+  const [confirmed, setConfirmed] = useState(false);
+  const [secret, setSecret] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = async () => {
+    const result = await core<{ items: Token[] }>('/v1/me/access-tokens');
+    setItems(result.items);
+  };
+  useEffect(() => {
+    let active = true;
+    core<{ items: Token[] }>('/v1/me/access-tokens')
+      .then((result) => {
+        if (active) setItems(result.items);
+      })
+      .catch((e) => {
+        if (active) setError(errorText(e));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await action();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="rounded-2xl bg-white dark:bg-gray-800 p-4 space-y-3 shadow-sm">
+      <h2 className="font-semibold">MCP 访问令牌</h2>
+      <p className="text-sm text-gray-500">令牌用于连接自己的 MCP 客户端。只读令牌不能记账。</p>
+      {error && (
+        <p role="alert" className="text-red-500">
+          {error}
+        </p>
+      )}
+      {notice && <p role="status">{notice}</p>}
+      {items === null ? (
+        <p>正在加载令牌…</p>
+      ) : items.length === 0 ? (
+        <p>暂无令牌</p>
+      ) : (
+        <ul className="space-y-2">
+          {items.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                {item.name} · {item.scope === 'write' ? '可记账' : '只读'} ·{' '}
+                {item.revokedAt ? '已撤销' : '有效'}
+                <span className="block text-xs text-gray-500">
+                  创建于 {new Date(item.createdAt).toLocaleString()}{' '}
+                  {item.lastUsedAt && `· 最近使用 ${new Date(item.lastUsedAt).toLocaleString()}`}
+                </span>
+              </span>
+              {!item.revokedAt && (
+                <button
+                  disabled={busy}
+                  className="text-red-500 text-sm"
+                  onClick={() =>
+                    void run(async () => {
+                      await core(`/v1/me/access-tokens/${encodeURIComponent(item.id)}`, {
+                        method: 'DELETE',
+                      });
+                      await load();
+                      setNotice('令牌已撤销。');
+                    })
+                  }
+                >
+                  撤销 {item.name}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        className="space-y-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run(async () => {
+            const result = await core<{ token: string; item: Token }>('/v1/me/access-tokens', {
+              method: 'POST',
+              body: { name: name.trim(), scope },
+            });
+            setSecret(result.token);
+            setItems((previous) => [result.item, ...(previous ?? [])]);
+            setName('');
+            setScope('read');
+            setConfirmed(false);
+          });
+        }}
+      >
+        <label className="block text-sm">
+          令牌名称
+          <input
+            required
+            maxLength={100}
+            className="block w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent px-3 py-2"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="block text-sm">
+          权限{' '}
+          <select
+            value={scope}
+            onChange={(e) => {
+              setScope(e.target.value as 'read' | 'write');
+              setConfirmed(false);
+            }}
+          >
+            <option value="read">只读</option>
+            <option value="write">可记账</option>
+          </select>
+        </label>
+        {scope === 'write' && (
+          <label className="block text-sm">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            />{' '}
+            我确认允许此令牌记账
+          </label>
+        )}
+        <button
+          className={button}
+          disabled={busy || !!secret || !name.trim() || (scope === 'write' && !confirmed)}
+        >
+          创建令牌
+        </button>
+      </form>
+      {secret && (
+        <div
+          role="dialog"
+          aria-label="新令牌"
+          className="rounded-xl border border-amber-400 p-3 space-y-2"
+        >
+          <p>请立即复制令牌，关闭后无法再次查看。</p>
+          <code className="block break-all">{secret}</code>
+          <button
+            type="button"
+            className={button}
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(secret)
+                .then(() => setNotice('已复制令牌。'))
+                .catch(() => setError('复制失败，请手动复制。'))
+            }
+          >
+            复制令牌
+          </button>{' '}
+          <button
+            type="button"
+            onClick={() => {
+              setSecret(null);
+              setNotice('');
+            }}
+          >
+            关闭
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

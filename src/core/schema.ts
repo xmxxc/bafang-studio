@@ -1,0 +1,6608 @@
+// Generated from bafang-core OpenAPI by pnpm generate:core-schema.
+export interface paths {
+    "/v1/auth/bind-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 生成绑定码
+         * @description 仅已登录的网页会话可生成 6 位数字绑定码。绑定码有效 10 分钟，同一用户再次生成时作废旧码；服务端只存带密钥 HMAC，不保存可直接使用的明文。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 绑定码已生成 */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BindCodeResult"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description bind_code_web_required：需要网页会话 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description database_unavailable：数据库不可用；bind_code_not_configured：绑定码功能未配置；bind_code_unavailable：绑定码暂时无法生成 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/email/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 用验证码关联邮箱 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description 6 位数字验证码
+                         * @example 123456
+                         */
+                        code: string;
+                        /**
+                         * @description 邮箱地址
+                         * @example user@example.com
+                         */
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description 邮箱已关联 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LoginMethod"];
+                    };
+                };
+                /** @description validation_error：参数不合法；verification_code_invalid / verification_code_expired / verification_code_used / verification_code_max_attempts：关联验证码错误、过期、已使用或作废（登录验证码不能用于关联） */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description login_method_conflict：该邮箱已属于有持仓的其他用户；login_method_type_conflict：当前用户已关联其他邮箱 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：同一 IP 请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/email/link/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 请求关联邮箱验证码 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description 邮箱地址
+                         * @example user@example.com
+                         */
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description 验证码已发出 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmailCodeRequestResult"];
+                    };
+                };
+                /** @description validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description email_code_cooldown：同一邮箱 60 秒内已请求过验证码（与登录验证码共享冷却）；email_code_daily_limit：同一邮箱今日验证码次数已达上限（登录与关联合计）；rate_limited：同一 IP 请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/email/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 邮箱验证码登录
+         * @description 用邮箱和 6 位验证码登录；首次登录自动创建用户、邮箱登录方式，并预置三个渠道。网页端返回 httpOnly + Secure Cookie，小程序端返回令牌由请求头携带。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description 6 位数字验证码
+                         * @example 123456
+                         */
+                        code: string;
+                        /**
+                         * @description 会话设备：web 网页（httpOnly Cookie）、miniprogram 小程序（请求头携带令牌）
+                         * @enum {string}
+                         */
+                        device: "web" | "miniprogram";
+                        /**
+                         * @description 邮箱地址
+                         * @example user@example.com
+                         */
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description 登录成功，建立会话 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmailLoginResult"];
+                    };
+                };
+                /** @description validation_error：参数不合法；verification_code_invalid / verification_code_expired / verification_code_used / verification_code_max_attempts：登录验证码错误、过期、已使用或作废（关联邮箱的验证码不能用于登录） */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：同一 IP 请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/email/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 请求邮箱验证码
+         * @description 生成 6 位验证码并通过 Resend 适配器发信（开发模式用假发信）。同一邮箱 60 秒内只能请求一次，每天有上限，同一 IP 有限流。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description 邮箱地址
+                         * @example user@example.com
+                         */
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description 验证码已发出 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmailCodeRequestResult"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 请求过于频繁（同一邮箱冷却、每日上限或同一 IP 限流） */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 发起 GitHub 网页登录
+         * @description 生成有效期 10 分钟、与浏览器 Cookie 绑定的一次性 state，并重定向到 GitHub（S256 PKCE）。不接受请求指定回调或登录后跳转地址。
+         */
+        get: {
+            parameters: {
+                query?: {
+                    intent?: "login" | "link";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 前往 GitHub 授权；设置 httpOnly + Secure + SameSite=Lax 的临时 Cookie */
+                302: {
+                    headers: {
+                        Location?: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description github_state_invalid：state 缺失、不匹配、过期、已使用；github_authorization_failed：授权被拒绝或缺少 code；validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：intent=link 时未登录或会话已失效（关联 state 绑定发起会话） */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description github_unavailable：GitHub 暂不可用或返回无效身份 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description github_not_configured：GitHub 登录未配置；database_unavailable：数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/github/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GitHub 授权回调
+         * @description 登录意图建立网页会话；关联意图要求回调携带发起关联的同一网页会话且该会话仍有效（未退出、未过期），并将 GitHub 登录方式关联到该用户。
+         */
+        get: {
+            parameters: {
+                query?: {
+                    code?: string;
+                    error?: string;
+                    state?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 登录成功；设置网页会话 Cookie，跳转到配置地址 */
+                302: {
+                    headers: {
+                        Location?: string;
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description github_state_invalid：state 缺失、不匹配、过期、已使用；github_authorization_failed：授权被拒绝或缺少 code；validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：关联回调未携带发起关联的会话，或该会话已退出/过期，或换成了同一用户的其他会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description login_method_conflict：该 GitHub 登录方式已属于有持仓的其他用户；login_method_type_conflict：当前用户已关联其他 GitHub 登录方式 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description github_unavailable：GitHub 暂不可用或返回无效身份 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description github_not_configured：GitHub 登录未配置；database_unavailable：数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 退出登录
+         * @description 作废当前会话；其他设备上的会话不受影响。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已退出当前会话 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/wechat/bind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 用微信登录凭据消费绑定码
+         * @description 提交 wx.login 凭据与绑定码。网络 code2session 交换完成后，绑定码消费、登录方式关联和小程序会话创建在同一数据库事务边界内完成；成功返回与微信登录一致的小程序会话。IP 每分钟最多 5 次，并有按 openid 每 24 小时 10 次、全站每小时 300 次的持久化失败预算。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description 6 位数字绑定码
+                         * @example 123456
+                         */
+                        bindCode: string;
+                        code?: string;
+                        wechatCode?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description 绑定成功，返回小程序会话 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WeChatLoginResult"];
+                    };
+                };
+                /** @description validation_error：参数不合法；wechat_code_invalid：微信凭据无效；bind_code_invalid：绑定码不存在；bind_code_expired：绑定码过期；bind_code_used：绑定码已使用 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description login_method_conflict：微信已属于有持仓用户；login_method_type_conflict：绑定码所属用户已有其他微信登录方式 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：提交过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description wechat_unavailable：微信暂不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description wechat_not_configured：微信登录未配置；database_unavailable：数据库不可用；bind_code_not_configured：绑定码功能未配置 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/wechat/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 微信小程序登录
+         * @description 提交 wx.login 的一次性 code，使用 openid 识别用户。首次登录自动创建用户并预置三个渠道。返回小程序会话令牌，通过 Authorization: Bearer 请求头携带，不设置 Cookie。失败后应重新调用 wx.login 获取 code。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description 登录成功，建立独立的小程序会话 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WeChatLoginResult"];
+                    };
+                };
+                /** @description validation_error：参数不合法；wechat_code_invalid：code 无效或已使用 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description wechat_unavailable：微信暂不可用或返回格式异常 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description wechat_not_configured：微信登录未配置；database_unavailable：数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/wechat/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 申请扫码登录票据
+         * @description 匿名申请，返回带票据 scene 的小程序码图片（base64）。默认有效 5 分钟，临时 __Host-bafang_qr Cookie 绑定发起浏览器，在票据到期后额外保留 5 分钟供读取过期状态。IP 每分钟最多 5 次。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 票据已生成 */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            expiresAt: string;
+                            image: {
+                                base64: string;
+                                /** @enum {string} */
+                                contentType: "image/png" | "image/jpeg";
+                            };
+                            ticketId: string;
+                        };
+                    };
+                };
+                /** @description rate_limited：请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description wechat_unavailable：小程序码生成失败 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description wechat_not_configured；database_unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/wechat/qr/{ticketId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 轮询扫码登录票据
+         * @description 必须携带申请时的 __Host-bafang_qr Cookie。pending 待确认，confirmed 首次交付网页会话（同邮箱登录形状，token 为 null，设置会话 Cookie），consumed 已交付，expired 已过期。第一次 confirmed 轮询原子消费票据与创建会话，不可重试获取。IP 每分钟 120 次、每票据每分钟 60 次。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticketId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 票据状态 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "pending" | "expired" | "consumed";
+                        } | (components["schemas"]["EmailLoginResult"] & {
+                            session?: components["schemas"]["Session"] & {
+                                /** @enum {string} */
+                                device?: "web";
+                            };
+                            /** @enum {string} */
+                            status: "confirmed";
+                            token?: null;
+                        });
+                    };
+                };
+                /** @description validation_error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description qr_browser_invalid：票据不存在或缺少/错误的浏览器凭据 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：轮询过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description wechat_not_configured；database_unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/wechat/qr/{ticketId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 小程序确认扫码登录
+         * @description 仅 Authorization Bearer 携带的有效小程序会话可确认。一次性操作，并发确认仅一个成功。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticketId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已确认，网页下一次有效轮询可取会话 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "confirmed";
+                        };
+                    };
+                };
+                /** @description validation_error；qr_ticket_expired */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：需要有效的 Bearer 会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description qr_miniprogram_required：需要小程序会话 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description qr_ticket_invalid：票据不存在 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description qr_ticket_confirmed：已确认；qr_ticket_used：已消费 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description rate_limited：请求过于频繁 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description wechat_not_configured；database_unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看自己的渠道
+         * @description 需要登录，按用户自定义顺序返回渠道列表。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 渠道列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChannelList"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * 新增自己的渠道
+         * @description 需要登录，新增渠道排在末尾；同一用户下名称不能重复。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description 渠道名，去除首尾空白，1–100 字符 */
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description 已新增 */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Channel"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description channel_name_conflict：已有同名渠道 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/channels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 删除自己的渠道
+         * @description 需要登录，“未指定”不能删除。有份额或任意在途交易时拒绝；只剩已清仓持仓时在同一事务中移到“未指定”后删除。若“未指定”已有同基金持仓则拒绝，以保留原持仓 ID 与交易历史。
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 渠道 id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已删除 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 渠道不存在（包含别人的渠道） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description channel_protected：“未指定”不能删除；channel_has_positions：渠道下有份额或在途交易；channel_position_conflict：“未指定”已有同基金持仓 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * 修改自己的渠道名
+         * @description 需要登录，“未指定”不能改名；同一用户下渠道名不能重复。
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 渠道 id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description 渠道名，去除首尾空白，1–100 字符 */
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description 已改名 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Channel"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 渠道不存在（包含别人的渠道） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description channel_name_conflict：已有同名渠道；channel_protected：“未指定”不能改名 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/channels/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 调整自己的渠道顺序
+         * @description 需要登录，以完整渠道 id 列表替换顺序，包含“未指定”；每个渠道必须恰好出现一次。
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        channelIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description 已排序 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChannelList"];
+                    };
+                };
+                /** @description 参数不合法，或渠道列表有重复、缺漏 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 渠道不存在（包含别人的渠道） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/funds/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 基金基础信息
+         * @description 返回名称、代码、类别与 T+N 确认规则。匿名可用并限流。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 6 位基金代码 */
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 基金基础信息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FundDetail"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 没有这只基金 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 匿名请求超过限流（每个客户端 IP 每分钟 60 次），响应头 Retry-After 给出等待秒数 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 行情上游暂不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/funds/{code}/estimates/intraday": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 当日估值分时
+         * @description 仅返回同日真实交易时段点推算的参考估值；正常盘后附带标签被过滤，每条成分序列只保留不晚于其自身取回时刻的标签，取回时已跨上海日期则不可用；重仓股名单来自新浪回退（仅A股子集）时不可用。盘前、休市、跨日或没有共同成分点时为空，不插值补零；上游损坏日期、价格、昨收冲突或非空坏协议返回502。每只成分股以同花顺分时为主，同花顺失败、与快照不一致或不是当日时改用腾讯分时（同样校验当日、取回时刻、昨收与实时报价一致），calculation.quoteSource 标明 ths / tencent / mixed；两源都不可信时保持上述结果。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 6 位基金代码 */
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 当日分时序列 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description 参考模型：重仓股报告期与披露占净值比例，或已核实母ETF。未披露资产贡献按0建模，不代表真实收益为0；估值时间为最早参与报价，quoteTimeEnd为最晚参与报价；quoteSource为参与报价或分时的来源，两源并用时为mixed。 */
+                            calculation: {
+                                disclosedWeightPercent: number;
+                                /** @enum {string} */
+                                method: "top_holdings" | "parent_etf";
+                                /**
+                                 * @description 6 位基金代码
+                                 * @example 000001
+                                 */
+                                parentEtfCode: string | null;
+                                /** @enum {string} */
+                                quoteSource?: "tencent" | "ths" | "mixed";
+                                /** Format: date-time */
+                                quoteTimeEnd: string | null;
+                                reportDate: string | null;
+                            } | null;
+                            /**
+                             * @description 6 位基金代码
+                             * @example 000001
+                             */
+                            code: string;
+                            /** @description 返回点数与因成分缺点而跳过的同日时间标签数；不是全天预期点数，不保证覆盖完整交易日 */
+                            coverage: {
+                                omittedPoints: number;
+                                returnedPoints: number;
+                            };
+                            /** @enum {boolean} */
+                            fallback: true;
+                            points: {
+                                changePercent: number;
+                                /** Format: date-time */
+                                time: string;
+                                value: string;
+                            }[];
+                            /** @enum {boolean} */
+                            referenceOnly: true;
+                            /** @enum {string} */
+                            source: "calculated";
+                            /** @enum {string} */
+                            status: "estimated" | "unavailable" | "pre_market" | "holiday";
+                            tradeDate: string;
+                        };
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 限流 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 行情上游故障或协议损坏 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/funds/{code}/holdings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 基金前十大重仓股 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 6 位基金代码 */
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 最新季报前十大重仓股。东方财富为主；回退新浪时 holdingsFallback 为 true，名单只含 A 股持仓，不保证是完整前十大 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FundHoldings"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 上游成功确认无股票季报（空内容及空报告年份列表） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 限流 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 上游不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/funds/{code}/nav": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 基金最新净值
+         * @description 返回最新已公布的单位净值、净值日期与当日涨跌幅（含累计净值）。匿名可用并限流；结果缓存到当天净值公布窗口，窗口内当天净值尚未公布时按短间隔重新抓取。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 6 位基金代码 */
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 最新一期净值 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LatestNav"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 没有这只基金的净值数据 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 匿名请求超过限流（每个客户端 IP 每分钟 60 次），响应头 Retry-After 给出等待秒数 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 行情上游暂不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/funds/{code}/nav/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 基金历史净值走势
+         * @description 按区间返回历史净值序列（最新在前）。匿名可用并限流；结果缓存到当天净值公布窗口。
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description 回看区间：1m 近 1 月、3m 近 3 月、1y 近 1 年 */
+                    range: "1m" | "3m" | "1y";
+                };
+                header?: never;
+                path: {
+                    /** @description 6 位基金代码 */
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 历史净值序列，可能为空 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NavHistory"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 没有这只基金的净值数据 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 匿名请求超过限流（每个客户端 IP 每分钟 60 次），响应头 Retry-After 给出等待秒数 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 行情上游暂不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/funds/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 批量估值
+         * @description 一次返回多只基金的估值涨跌、估值时间、来源与是否回退。来源按天天基金 → 新浪财经 → 自算的顺序回退；全部失败时该基金为 unavailable，不返回 0%。自算普通基金使用有效季报前十重仓股的可信当日行情（名单须为东方财富完整披露，新浪A股子集不采纳），权重不归一化，属于部分持仓参考模型；ETF联接使用已核实母ETF的实时涨跌，支持交易所明确确认的股票、黄金、债券等境内ETF；身份核验独立于资产类别，QDII及未知境外日历仍不可用。估值基准的日期与单位净值必须匹配估值日期之前最近一期已公布净值，且日期必须是适用日历的上一个交易日。估值日或向前检索经过的年度覆盖未知、基金适用日历无法确定或净值无法核对时均为 unavailable。无基准日期的来源（如新浪）仅在近 1 月的估值日前净值中唯一匹配上一交易日、且历史包含再前一个适用交易日时采纳，否则 unavailable；QDII 尚无可靠境外日历映射，不采纳。每个来源的估值时间按该来源返回的时刻判定：不得晚于返回时刻，盘中落后不超过 5 分钟；因此估值时间可能略晚于顶层 time（请求时刻）。估值日覆盖已知时，盘前与休市逐只返回 pre_market / holiday；交易日收盘后返回当天的收盘估值。交易时段结果缓存 30 秒；收盘估值缓存到下一个已覆盖交易日开盘，缓存命中仍重新核对基准。marketStatus 保持市场状态接口的兼容判断，覆盖未知时可能为 trading 而基金为 unavailable。匿名可用并限流。
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description 逗号分隔的 6 位基金代码，1–50 个；重复的代码只返回一次 */
+                    codes: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 逐只基金的估值或显式状态 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EstimateBatch"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 匿名请求超过限流（每个客户端 IP 每分钟 60 次），响应头 Retry-After 给出等待秒数 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/funds/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 基金搜索
+         * @description 按基金代码、名称或拼音首字母搜索基金。匿名可用并限流；结果按 Asia/Shanghai 日期缓存一天。
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description 基金代码、名称或拼音首字母 */
+                    q: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 匹配的基金列表，可能为空 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FundSearchResult"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 匿名请求超过限流（每个客户端 IP 每分钟 60 次），响应头 Retry-After 给出等待秒数 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 行情上游暂不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 健康检查
+         * @description 返回服务存活状态、数据库连通性与各行情上游最近一次成功的时间。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 服务存活，数据库可达 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Health"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可达 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/market/indices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 大盘指数
+         * @description 返回上证指数、深证成指、创业板指、恒生指数的点位、涨跌额与涨跌幅，以及各自市场的状态。腾讯为主来源，单个指数取不到或不可信（按所属市场的交易日历，已开盘的交易日必须是当天的报价）时回退到同花顺，都失败时该指数标为不可用（available=false，数值为 null），整体仍返回 200。非交易时段返回最近一个交易日的收盘数据。匿名可用并限流；只缓存行情、不缓存状态：交易时段 10 秒，其余时段数分钟，且不跨过开盘、午休、收盘、半日市收市与零点等时段边界。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 四个指数的行情 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarketIndices"];
+                    };
+                };
+                /** @description 匿名请求超过限流（每个客户端 IP 每分钟 60 次），响应头 Retry-After 给出等待秒数 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/market/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 市场状态
+         * @description 返回当前市场处于交易中、已收盘、休市或盘前。按注入的时钟与交易日历判定；匿名可用并限流。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 市场状态 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarketStatus"];
+                    };
+                };
+                /** @description 匿名请求超过限流（每个客户端 IP 每分钟 60 次），响应头 Retry-After 给出等待秒数 */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 当前用户
+         * @description 返回当前登录用户的昵称与提示状态、已关联的登录方式以及渠道列表。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 当前用户信息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Me"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/access-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看自己的访问令牌 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 访问令牌的元数据，含已撤销的令牌 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                lastUsedAt: string | null;
+                                name: string;
+                                /** Format: date-time */
+                                revokedAt: string | null;
+                                /** @enum {string} */
+                                scope: "read" | "write";
+                            }[];
+                        };
+                    };
+                };
+                /** @description 需要有效的网页 Cookie 会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * 签发访问令牌
+         * @description 默认只读。仅在签发成功时返回一次令牌明文。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /**
+                         * @default read
+                         * @enum {string}
+                         */
+                        scope?: "read" | "write";
+                    };
+                };
+            };
+            responses: {
+                /** @description 令牌及元数据 */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            item: {
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                lastUsedAt: string | null;
+                                name: string;
+                                /** Format: date-time */
+                                revokedAt: string | null;
+                                /** @enum {string} */
+                                scope: "read" | "write";
+                            };
+                            token: string;
+                        };
+                    };
+                };
+                /** @description 请求格式不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 需要有效的网页 Cookie 会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 用户已申请删除 */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/access-tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 撤销自己的访问令牌 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已撤销，重复操作仍返回成功 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description 令牌 ID 格式不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 需要有效的网页 Cookie 会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未找到访问令牌 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询用户删除状态 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 删除状态和到期时间 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            deleteAt: string | null;
+                            pending: boolean;
+                        };
+                    };
+                };
+                /** @description 需要有效的网页 Cookie 会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * 申请删除用户
+         * @description 撤销所有会话和访问令牌。七天内重新登录可取消；到期后清理用户数据。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        confirm: true;
+                    };
+                };
+            };
+            responses: {
+                /** @description 已进入七天冷静期 */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            deleteAt: string;
+                        };
+                    };
+                };
+                /** @description 需要明确确认删除 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 需要有效的网页 Cookie 会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出自己的数据 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 版本化用户数据 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudioAccountExportV1"];
+                    };
+                };
+                /** @description 需要有效的网页 Cookie 会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/imports/{batchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取网页会话所属用户的导入报告 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    batchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 导入报告 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudioImportReport"];
+                    };
+                };
+                /** @description 请求格式或大小不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 需要有效的网页会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 没有该批次的预览 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 批次内容与预览不一致或预览需要刷新 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/imports/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 提交已预览的 Studio 导入批次 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioImportCommit"];
+                };
+            };
+            responses: {
+                /** @description 导入报告 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudioImportReport"];
+                    };
+                };
+                /** @description 请求格式或大小不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 需要有效的网页会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 没有该批次的预览 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 批次内容与预览不一致或预览需要刷新 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/imports/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 预览 Studio 本地数据导入 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StudioImportEnvelope"];
+                };
+            };
+            responses: {
+                /** @description 导入报告 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudioImportReport"];
+                    };
+                };
+                /** @description 请求格式或大小不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 需要有效的网页会话 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 没有该批次的预览 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 批次内容与预览不一致或预览需要刷新 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/login-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 列出已关联的登录方式 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 登录方式类型与展示信息 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["LoginMethodDisplay"][];
+                        };
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/login-methods/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 解绑登录方式 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 登录方式类型 */
+                    type: "email" | "github" | "wechat";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已解绑 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description validation_error：登录方式类型不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description login_method_not_found：当前用户未关联该类型的登录方式 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description login_method_last：仅剩一种登录方式时不能解绑 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/nickname": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 设置、清除或跳过昵称
+         * @description 仅更新当前用户。设置昵称须关联微信登录方式并通过审核。成功后昵称提示状态为 false。
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NicknameUpdate"];
+                };
+            };
+            responses: {
+                /** @description 昵称选择已保存 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NicknameUpdateResult"];
+                    };
+                };
+                /** @description validation_error：请求参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description nickname_wechat_required：微信登录方式未关联或已变更 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description nickname_rejected：昵称未通过审核 */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description nickname_check_unavailable：昵称审核暂不可用；database_unavailable：数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 今日概览
+         * @description 需要网页或小程序会话，一次返回自己的持仓汇总、涨跌只数、持仓行情及四个大盘指数。channelId 仅筛选持仓及汇总，不影响大盘指数；渠道不存在或属于别人时返回 404 not_found。汇总沿用持仓汇总口径（包含已清仓的已实现收益）；列表隐藏已清仓，待确认交易不改变份额或成本。净值公布前使用当天估值，公布后使用当日净值；盘前、休市或行情缺失时明确不可用。不可用持仓的今日收益及其分母不计入合计，todayGainComplete=false；缺净值时 valuationComplete=false，isComplete 为两者合取。指数行情失败时逐项 available=false，概览仍返回 200；行情仅供参考。
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 仅查看自己的此渠道 */
+                    channelId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 今日概览 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Overview"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：渠道不存在（包含别人的渠道） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看自己的持仓
+         * @description 需要登录，按创建先后返回；默认隐藏已清仓，includeCleared=true 时包含；传 channelId 只返回该渠道的持仓；渠道不存在或属于别人时返回 404 `not_found`。
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 按渠道筛选 */
+                    channelId?: string;
+                    /** @description true 包含已清仓，缺省 false；不影响汇总接口 */
+                    includeCleared?: "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 持仓列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PositionList"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：渠道不存在（包含别人的渠道） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * 以建仓快照新建持仓
+         * @description 需要登录。总成本与单价二选一，另一个由 core 换算；份额必须大于 0。同一用户、基金、渠道只能有一笔持仓。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PositionCreate"];
+                };
+            };
+            responses: {
+                /** @description 已新建 */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Position"];
+                    };
+                };
+                /** @description validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description fund_not_found：基金不存在；not_found：渠道不存在（包含别人的渠道） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description position_exists：该渠道已有这只基金的持仓 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description upstream_unavailable：校验基金时行情上游不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/positions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看一笔持仓
+         * @description 需要登录，返回份额、总成本、市值、持有收益与收益率。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 持仓 id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 持仓详情 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Position"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 持仓不存在（包含别人的持仓） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * 彻底删除一笔持仓
+         * @description 需要登录，删除持仓连同它的交易（交易以外键级联删除）。
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 持仓 id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已删除 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 持仓不存在（包含别人的持仓） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * 校准持仓
+         * @description 需要登录。用新的份额与成本（总成本或单价二选一）覆盖当前值，不生成交易记录；保留已实现收益、其成本基数与在途交易。份额可为 0；无在途交易时为已清仓。
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 持仓 id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PositionCalibrate"];
+                };
+            };
+            responses: {
+                /** @description 已校准 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Position"];
+                    };
+                };
+                /** @description validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 持仓不存在（包含别人的持仓） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/positions/{id}/switches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 提交同渠道调仓
+         * @description 原子创建共用调仓 ID 的转出、转入交易，items 按转出、转入排序。目标渠道必须与源渠道相同，目标基金必须不同。两侧分别按提交日期和各自基金 T+N 推算日期；转入必须等转出确认后才能确认，到账金额作为买入金额。目标无持仓时确认转入才新建。重试可能重复创建。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 持仓 id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SwitchCreate"];
+                };
+            };
+            responses: {
+                /** @description 成对在途交易 */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Switch"];
+                    };
+                };
+                /** @description validation_error：参数不合法、跨渠道或同基金调仓 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：源持仓或目标渠道不存在（含别人的）；fund_not_found：基金不存在 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description insufficient_shares：调仓超过可用份额 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description upstream_unavailable：基金规则上游不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/positions/{id}/trades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看持仓交易记录
+         * @description 仅能查看自己的持仓；按创建先后排序，同一时刻按交易 id 排序。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 持仓 id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 交易列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TradeList"];
+                    };
+                };
+                /** @description validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：持仓或交易不存在（含别人的） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * 提交加仓或减仓交易
+         * @description 按提交日期、15:00 截止点与基金 T+N/交易日历返回预计确认日。在途不改变持仓份额或成本；减仓预留可用份额（已确认份额减去在途减仓/调仓转出），超额返回 409 insufficient_shares。此接口每次调用创建一笔交易，重试可能重复记录。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 持仓 id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TradeCreate"];
+                };
+            };
+            responses: {
+                /** @description 已提交，在途 */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Trade"];
+                    };
+                };
+                /** @description validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：持仓不存在（含别人的）；fund_not_found：基金不存在 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description insufficient_shares：减仓超过可用份额 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description upstream_unavailable：基金规则上游不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/positions/{id}/trades/{tradeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 撤销在途交易
+         * @description 按上海日期判断：仅确认日前且仍为在途的交易可撤销；撤销即删除；调仓要求两侧均可撤销并一起删除。
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 持仓 id */
+                    id: string;
+                    tradeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已撤销并删除 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：持仓或交易不存在（含别人的） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description trade_not_cancellable：已到确认日或已确认，不能撤销 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/positions/by-fund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 按基金汇总自己的跨渠道持仓
+         * @description 包含已清仓持仓的历史已实现收益。同一基金跨渠道的份额、成本、市值与收益相加，单价与收益率重算；按基金首次建仓顺序返回。
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 仅统计自己的此渠道；渠道不存在或属于别人时返回 404 not_found */
+                    channelId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 按基金汇总 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FundPositionSummaryList"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：渠道不存在（包含别人的渠道） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/positions/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看自己的持仓汇总
+         * @description 始终包含已清仓持仓的历史已实现收益。金额按持仓舍入后的值相加；不可用的数据及其收益率分母不计入对应合计，并通过完整性字段标明。空持仓的金额合计为 0，收益率为 null。
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description 仅统计自己的此渠道；渠道不存在或属于别人时返回 404 not_found */
+                    channelId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 持仓汇总 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PositionSummary"];
+                    };
+                };
+                /** @description 参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：渠道不存在（包含别人的渠道） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recurring-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查看自己的定投计划 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 计划列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["RecurringPlan"][];
+                        };
+                    };
+                };
+                /** @description 会话无效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * 新建定投计划
+         * @description 按上海日历生成在途买入记录。当天以前的计划周期不补录。
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecurringPlanCreate"];
+                };
+            };
+            responses: {
+                /** @description 已创建 */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RecurringPlan"];
+                    };
+                };
+                /** @description 参数或计划频率不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 会话无效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 计划、渠道或基金不存在 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 基金规则上游不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recurring-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 更新、暂停或恢复定投计划
+         * @description 只更新提供的字段。修改或恢复从上海当日及开始日期中较晚的一天计算新周期；已执行周期不会重复生成。改为每周或每月时需要提供对应日期，改为每日时自动清空日期。
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecurringPlanUpdate"];
+                };
+            };
+            responses: {
+                /** @description 已更新 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RecurringPlan"];
+                    };
+                };
+                /** @description 参数或计划频率不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 会话无效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 计划、渠道或基金不存在 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 基金规则上游不可用 */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * 删除自己的定投计划
+         * @description 保留此前生成的交易与交易来源。
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已删除 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description 参数或计划频率不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 会话无效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 计划不存在 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/switches/{switchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按调仓 ID 查看两侧交易 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    switchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 调仓与两侧交易（转出、转入） */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Switch"];
+                    };
+                };
+                /** @description validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：持仓或交易不存在（含别人的） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/switches/{switchId}/trades/{tradeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 从调仓任一侧成对撤销
+         * @description 支持尚无目标持仓的转入侧。两侧都必须仍在途且上海日期早于各自确认日，否则整体拒绝。
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    switchId: string;
+                    tradeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 两侧均已删除 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description validation_error：参数不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description unauthorized：未登录或会话失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description not_found：持仓或交易不存在（含别人的） */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description trade_not_cancellable：任一侧已到确认日或已确认 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看自己的自选基金
+         * @description 与持仓独立，按加入时间升序排列，同一时间按基金代码升序排列。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 自选基金列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /**
+                                 * @description 6 位基金代码
+                                 * @example 000001
+                                 */
+                                code: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description 基金代码不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watchlist-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看自己的自选基金和指数
+         * @description 按加入时间、代码升序排列。行情不可用时，当前价、行情时刻与涨跌幅为 null。
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 自选列表 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["WatchlistItem"][];
+                        };
+                    };
+                };
+                /** @description 资产类型或代码不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watchlist-items/{kind}/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 加入自选基金或指数
+         * @description 首次加入时按可靠行情锚定。行情不可用时锚点为空，重复加入保留锚点和原顺序。
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 六位基金代码或大盘指数代码，须与 kind 对应 */
+                    code: string;
+                    kind: "fund" | "index";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 自选项 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WatchlistItem"];
+                    };
+                };
+                /** @description 资产类型或代码不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * 移除自选项
+         * @description 幂等移除，未加入时也成功。
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 六位基金代码或大盘指数代码，须与 kind 对应 */
+                    code: string;
+                    kind: "fund" | "index";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已移除 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description 资产类型或代码不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watchlist-items/{kind}/{code}/reanchor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 重新锚定自选项 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 六位基金代码或大盘指数代码，须与 kind 对应 */
+                    code: string;
+                    kind: "fund" | "index";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 自选项 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WatchlistItem"];
+                    };
+                };
+                /** @description 资产类型或代码不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 自选项不存在 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 没有可靠行情，原锚点保持不变 */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watchlist/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 加入自选基金
+         * @description 按六位基金代码幂等加入，不要求持仓；重复加入保留原顺序。代码格式有效即可加入，不查询基金是否存在。
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 6 位基金代码 */
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已加入 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description 基金代码不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * 移除自选基金
+         * @description 幂等移除，未加入时也成功。
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description 6 位基金代码 */
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 已移除 */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description 基金代码不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 未登录或会话已失效 */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 内部错误 */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description 数据库不可用 */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        BindCodeResult: {
+            /**
+             * @description 6 位数字绑定码
+             * @example 123456
+             */
+            code: string;
+            /**
+             * Format: date-time
+             * @description 绑定码过期时间
+             */
+            expiresAt: string;
+        };
+        BuyTradeCreate: {
+            /** @description 加仓金额，必须大于 0，最多 2 位小数 */
+            amount: string;
+            /** @description 是否在 15:00 前；false 含 15:00 整。省略时按当前上海时间判断 */
+            beforeCutoff?: boolean;
+            /**
+             * @description 买入或卖出费率比值，0–1，最多 6 位小数
+             * @example 0.0015
+             */
+            feeRate: string;
+            /**
+             * Format: date
+             * @description 提交日 YYYY-MM-DD；省略为上海今天，填写时必须同时提供 beforeCutoff
+             */
+            submittedDate?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "buy";
+        };
+        Channel: {
+            /**
+             * Format: uuid
+             * @description 渠道 id
+             */
+            id: string;
+            /**
+             * @description 渠道名
+             * @example 支付宝
+             */
+            name: string;
+        };
+        ChannelList: {
+            items: components["schemas"]["Channel"][];
+        };
+        EmailCodeRequestResult: {
+            /**
+             * @description 同一邮箱再次请求验证码前需等待的秒数
+             * @example 60
+             */
+            retryAfterSeconds: number;
+        };
+        EmailLoginResult: {
+            session: components["schemas"]["Session"];
+            /** @description 会话令牌：小程序端通过请求头携带；网页端为 null（令牌只在 httpOnly + Secure Cookie 里） */
+            token: string | null;
+            user: components["schemas"]["UserSummary"];
+        };
+        Error: {
+            error: {
+                /**
+                 * @description 机器可读的错误码
+                 * @enum {string}
+                 */
+                code: "database_unavailable" | "not_found" | "internal_error" | "validation_error" | "fund_not_found" | "upstream_unavailable" | "rate_limited" | "unauthorized" | "account_deletion_pending" | "wechat_not_configured" | "wechat_code_invalid" | "wechat_unavailable" | "nickname_wechat_required" | "nickname_rejected" | "nickname_check_unavailable" | "qr_browser_invalid" | "qr_ticket_invalid" | "qr_ticket_expired" | "qr_ticket_used" | "qr_ticket_confirmed" | "qr_miniprogram_required" | "github_not_configured" | "github_state_invalid" | "github_authorization_failed" | "github_unavailable" | "verification_code_expired" | "verification_code_invalid" | "verification_code_used" | "verification_code_max_attempts" | "email_code_cooldown" | "email_code_daily_limit" | "channel_name_conflict" | "channel_protected" | "channel_has_positions" | "login_method_conflict" | "login_method_type_conflict" | "login_method_last" | "login_method_not_found" | "position_exists" | "trade_not_cancellable" | "insufficient_shares" | "channel_position_conflict" | "bind_code_web_required" | "bind_code_expired" | "bind_code_used" | "bind_code_invalid" | "bind_code_not_configured" | "bind_code_unavailable";
+                /** @description 人类可读的说明 */
+                message: string;
+            };
+        };
+        /** @description 状态为 estimated 时给出；unavailable、pre_market、holiday 时为 null */
+        Estimate: {
+            /** @description 参考模型：重仓股报告期与披露占净值比例，或已核实母ETF。未披露资产贡献按0建模，不代表真实收益为0；估值时间为最早参与报价，quoteTimeEnd为最晚参与报价；quoteSource为参与报价或分时的来源，两源并用时为mixed。 */
+            calculation?: {
+                disclosedWeightPercent: number;
+                /** @enum {string} */
+                method: "top_holdings" | "parent_etf";
+                /**
+                 * @description 6 位基金代码
+                 * @example 000001
+                 */
+                parentEtfCode: string | null;
+                /** @enum {string} */
+                quoteSource?: "tencent" | "ths" | "mixed";
+                /** Format: date-time */
+                quoteTimeEnd: string | null;
+                reportDate: string | null;
+            };
+            /**
+             * @description 估值涨跌幅（百分比）。只有确实取到估值时才出现；取不到时整条估值为 null，不以 0 表示
+             * @example -1.44
+             */
+            changePercent: number;
+            /** @description 是否发生了回退：一级来源（天天基金）失败或没有估值，改用了后面的来源 */
+            fallback: boolean;
+            /**
+             * @description 估值非官方数据，仅供参考；前端应据此展示提示
+             * @enum {boolean}
+             */
+            referenceOnly: true;
+            /**
+             * @description 估值来源：tiantian 天天基金、sina 新浪财经、calculated 基于季报重仓股或已核实母ETF自算
+             * @enum {string}
+             */
+            source: "tiantian" | "sina" | "calculated";
+            /**
+             * @description 来源的展示名
+             * @example 天天基金
+             */
+            sourceName: string;
+            /**
+             * Format: date-time
+             * @description 来源给出的估值时间
+             */
+            time: string;
+            /**
+             * @description 按估值推算的单位水平，保留 4 位小数；非官方净值，用字符串表示以规避二进制浮点误差
+             * @example 1.6785
+             */
+            value: string;
+        } | null;
+        EstimateBatch: {
+            /** @description 按请求顺序（去重后）逐只给出 */
+            items: components["schemas"]["EstimateItem"][];
+            /**
+             * @description 市场状态：trading 交易中、closed 已收盘、holiday 休市、pre_market 盘前。均为显式枚举，不以 0 表示
+             * @enum {string}
+             */
+            marketStatus: "trading" | "closed" | "holiday" | "pre_market";
+            /**
+             * Format: date-time
+             * @description 判定所依据的时间
+             */
+            time: string;
+        };
+        EstimateItem: {
+            /**
+             * @description 6 位基金代码
+             * @example 000001
+             */
+            code: string;
+            estimate: components["schemas"]["Estimate"];
+            /**
+             * @description estimated 有已核实基准的估值；unavailable 来源、基准日期或交易日历覆盖无法核实（估值暂不可用）；pre_market 覆盖已知时的盘前；holiday 覆盖已知时的休市。均为显式枚举，不以 0 表示
+             * @enum {string}
+             */
+            status: "estimated" | "unavailable" | "pre_market" | "holiday";
+        };
+        FundDetail: components["schemas"]["FundSummary"] & {
+            /** @description T+N 确认规则 */
+            settlement: {
+                /**
+                 * @description upstream：取自上游；category_default：上游缺失，按类别默认（境内与 ETF 联接 T+1，QDII T+2）
+                 * @enum {string}
+                 */
+                source: "upstream" | "category_default";
+                /**
+                 * @description 买入确认 T+N 的 N
+                 * @example 1
+                 */
+                tPlusN: number;
+            };
+        };
+        FundHoldings: {
+            /** @description 为 true 表示名单来自新浪回退：新浪官方表只列 A 股持仓，港股等境外持仓会缺失，不保证是完整的前十大重仓；新浪页面没有重仓区块时返回 502 */
+            holdingsFallback: boolean;
+            /**
+             * @description 重仓名单来源：eastmoney 为东方财富 F10（主）；sina 为新浪基金页面（东方财富失败时的备用）
+             * @enum {string}
+             */
+            holdingsSource: "eastmoney" | "sina";
+            items: components["schemas"]["FundTopHolding"][];
+            reportDate: string;
+        };
+        FundPositionSummary: components["schemas"]["PositionSummary"] & {
+            fundCode: string;
+            /** @description 同基金跨渠道份额合计，4 位小数 */
+            shares: string;
+            /** @description 合计总成本 ÷ 合计份额，4 位小数；份额为 0 为 null */
+            unitPrice: string | null;
+        };
+        FundPositionSummaryList: {
+            items: components["schemas"]["FundPositionSummary"][];
+        };
+        FundSearchResult: {
+            items: components["schemas"]["FundSummary"][];
+        };
+        FundSummary: {
+            /**
+             * @description 基金类别：domestic 境内、qdii QDII、etf_feeder ETF 联接（QDII 的 ETF 联接归为 qdii）
+             * @enum {string}
+             */
+            category: "domestic" | "qdii" | "etf_feeder";
+            /**
+             * @description 6 位基金代码
+             * @example 000001
+             */
+            code: string;
+            /** @example 华夏成长混合 */
+            name: string;
+            /**
+             * @description 上游给出的基金类型，例如"混合型-灵活"
+             * @example 混合型-灵活
+             */
+            type: string | null;
+        };
+        FundTopHolding: {
+            /** @description 上游股票标识；格式不代表市场真实性，无法可靠映射时 quote 为 null */
+            code: string;
+            name: string;
+            quote: {
+                change: string | null;
+                changePercent: number | null;
+                prevClose: string | null;
+                price: string | null;
+                quoteTime: string | null;
+                tradeDate: string | null;
+            } | null;
+            quoteFallback: boolean;
+            /** @enum {string|null} */
+            quoteSource: "tencent" | "ths" | null;
+            reportDate: string;
+            weight: number;
+        };
+        Health: {
+            database: {
+                connected: boolean;
+            };
+            /** @enum {string} */
+            status: "ok";
+            /** Format: date-time */
+            time: string;
+            /** @description 各行情上游的最近成功时间（进程内记录，重启清空）：eastmoney 东方财富（搜索、基础信息、净值、重仓股名单、联接基金的相关 ETF），tiantian 天天基金估值，sina 新浪（估值、备用重仓股名单），tencent 腾讯行情（指数、重仓股、母 ETF），ths 同花顺行情（备用报价、分时）。交易所 ETF 名录（上交所、深交所）不在此列。 */
+            upstreams: {
+                eastmoney: components["schemas"]["UpstreamStatus"];
+                sina: components["schemas"]["UpstreamStatus"];
+                tencent: components["schemas"]["UpstreamStatus"];
+                ths: components["schemas"]["UpstreamStatus"];
+                tiantian: components["schemas"]["UpstreamStatus"];
+            };
+        };
+        LatestNav: {
+            /**
+             * @description 累计净值，缺失时为 null
+             * @example 1.0000
+             */
+            cumulativeNav: string | null;
+            /**
+             * @description 当日涨跌幅（百分比）；上游缺失或不可解析时为 null，表示无涨跌幅
+             * @example 1.83
+             */
+            dailyChange: number | null;
+            /**
+             * @description 净值日期（YYYY-MM-DD）
+             * @example 2026-11-05
+             */
+            navDate: string;
+            /**
+             * @description 净值，保留最多 4 位小数；用字符串表示以规避二进制浮点误差
+             * @example 1.0000
+             */
+            unitNav: string;
+        };
+        LoginMethod: {
+            /**
+             * @description 外部标识
+             * @example user@example.com
+             */
+            externalId: string;
+            /**
+             * @description 登录方式类型
+             * @enum {string}
+             */
+            type: "email" | "github" | "wechat";
+        };
+        LoginMethodDisplay: {
+            /** @description 展示信息，不包含密钥或令牌 */
+            display: string;
+            /** @enum {string} */
+            type: "email" | "github" | "wechat";
+        };
+        MarketIndex: {
+            /** @description 是否取到了可信行情；为 false 时点位与涨跌均为 null（不以 0 表示） */
+            available: boolean;
+            /**
+             * @description 涨跌额 = 点位 − 昨收；不可用时为 null
+             * @example -40.73
+             */
+            change: string | null;
+            /**
+             * @description 涨跌幅（百分比），保留 2 位小数；不可用时为 null
+             * @example -1.1
+             */
+            changePercent: number | null;
+            /**
+             * @description 指数代码：000001.SH 上证指数、399001.SZ 深证成指、399006.SZ 创业板指、HSI.HK 恒生指数
+             * @enum {string}
+             */
+            code: "000001.SH" | "399001.SZ" | "399006.SZ" | "HSI.HK";
+            /** @description 是否发生了回退：主来源取不到或不可信时为 true（含两个来源都失败的情况） */
+            fallback: boolean;
+            /**
+             * @description 所属市场：cn A 股、hk 港股；两者的交易时段与休市日不同
+             * @enum {string}
+             */
+            market: "cn" | "hk";
+            /**
+             * @description 该指数所属市场的状态：trading 交易中、closed 已收盘、holiday 休市、pre_market 盘前。每次请求按所属市场的交易日历重新判定：A 股日历；港股日历含休市日与半日市（半日市按日历给出的收市时刻收盘）
+             * @enum {string}
+             */
+            marketStatus: "trading" | "closed" | "holiday" | "pre_market";
+            /** @example 上证指数 */
+            name: string;
+            /**
+             * @description 最新点位（非交易时段为收盘点位）；不可用时为 null
+             * @example 3649.18
+             */
+            point: string | null;
+            /**
+             * @description 昨收点位；不可用时为 null
+             * @example 3649.18
+             */
+            prevClose: string | null;
+            /**
+             * Format: date-time
+             * @description 行情时间；不可用时为 null
+             */
+            quoteTime: string | null;
+            /**
+             * @description 行情来源：tencent 腾讯（主来源）、ths 同花顺（备用）；不可用时为 null
+             * @enum {string|null}
+             */
+            source: "tencent" | "ths" | null;
+            /**
+             * @description 行情所属交易日（YYYY-MM-DD）；不可用时为 null
+             * @example 2026-11-06
+             */
+            tradeDate: string | null;
+        };
+        MarketIndices: {
+            /** @description 固定四个指数，依次为上证指数、深证成指、创业板指、恒生指数 */
+            items: components["schemas"]["MarketIndex"][];
+            /**
+             * Format: date-time
+             * @description 响应所依据的时间
+             */
+            time: string;
+        };
+        MarketStatus: {
+            /**
+             * @description 市场状态：trading 交易中、closed 已收盘、holiday 休市、pre_market 盘前。均为显式枚举，不以 0 表示
+             * @enum {string}
+             */
+            status: "trading" | "closed" | "holiday" | "pre_market";
+            /**
+             * Format: date-time
+             * @description 判定所依据的时间
+             */
+            time: string;
+        };
+        Me: {
+            channels: components["schemas"]["Channel"][];
+            loginMethods: components["schemas"]["LoginMethod"][];
+            user: components["schemas"]["UserProfile"];
+        };
+        NavHistory: {
+            points: components["schemas"]["NavPoint"][];
+        };
+        NavPoint: {
+            /**
+             * @description 累计净值，缺失时为 null
+             * @example 1.0000
+             */
+            cumulativeNav: string | null;
+            /**
+             * @description 当日涨跌幅（百分比）；上游缺失或不可解析时为 null，表示无涨跌幅
+             * @example 1.83
+             */
+            dailyChange: number | null;
+            /**
+             * @description 净值日期（YYYY-MM-DD）
+             * @example 2026-11-05
+             */
+            date: string;
+            /**
+             * @description 净值，保留最多 4 位小数；用字符串表示以规避二进制浮点误差
+             * @example 1.0000
+             */
+            unitNav: string;
+        };
+        NicknameUpdate: {
+            /** @description 去除首尾空白后须为 1 到 20 个 Unicode 码点，可包含内部空格，禁止控制字符。null 表示跳过或清除。 */
+            nickname: string | null;
+        };
+        NicknameUpdateResult: {
+            user: components["schemas"]["UserProfile"];
+        };
+        Overview: {
+            indices: components["schemas"]["MarketIndices"];
+            /** @description 按持仓创建顺序返回，隐藏已清仓；同基金跨渠道逐笔展示 */
+            positions: components["schemas"]["OverviewPosition"][];
+            /**
+             * @description 行情和估值仅供参考，供前端展示提示
+             * @enum {boolean}
+             */
+            referenceOnly: true;
+            summary: components["schemas"]["OverviewSummary"];
+            /**
+             * Format: date-time
+             * @description 概览生成时间
+             */
+            time: string;
+        };
+        OverviewPosition: components["schemas"]["Position"] & {
+            /** @description 渠道名称；读取期间渠道已删除时为 null */
+            channelName: string | null;
+            /** @description 基金名称；基础信息暂不可用为 null，仍保留基金代码 */
+            fundName: string | null;
+            quote: components["schemas"]["OverviewQuote"];
+        };
+        OverviewQuote: {
+            /** @description 涨跌幅（百分比）；净值按当日与上一净值计算，保留 2 位小数；不可用为 null */
+            changePercent: number | null;
+            /** @description 行情所属日期 YYYY-MM-DD；不可用为 null */
+            date: string | null;
+            /**
+             * @description 按未舍入的行情判断上涨 / 下跌 / 平盘，不受展示百分数舍入影响；不可用为 null
+             * @enum {string|null}
+             */
+            direction: "up" | "down" | "flat" | null;
+            /** @description 估值是否使用备用来源；净值与不可用时为 false */
+            fallback: boolean;
+            /**
+             * @description 行情来源：天天基金 / 新浪财经 / 自算估值 / 东方财富净值；不可用为 null
+             * @enum {string|null}
+             */
+            source: "tiantian" | "sina" | "calculated" | "eastmoney" | null;
+            /** @description 来源展示名；不可用为 null */
+            sourceName: string | null;
+            /** @description 估值为来源给出的 ISO 时间；净值只提供日期 YYYY-MM-DD，不虚构发布时间；不可用为 null */
+            time: string | null;
+            /**
+             * @description 今日收益所用行情：估值 / 当日净值 / 不可用；不沿用上一交易日涨跌
+             * @enum {string}
+             */
+            type: "estimate" | "nav" | "unavailable";
+            /** @description 估值或单位净值，4 位小数；不可用为 null */
+            value: string | null;
+        };
+        OverviewSummary: components["schemas"]["PositionSummary"] & {
+            /** @description 有已确认份额且今日行情涨幅小于 0 的基金只数；平盘及不可用不计入涨跌只数 */
+            fallingCount: number;
+            /** @description 有已确认份额且今日行情涨幅大于 0 的基金只数，同基金跨渠道只计一次 */
+            risingCount: number;
+        };
+        Position: {
+            /** @description 可用份额 = 已确认份额 − 预留份额，最低为 0，4 位小数 */
+            availableShares: string;
+            /** Format: uuid */
+            channelId: string;
+            fundCode: string;
+            /** @description 持有收益 = 市值 − 总成本，2 位小数；暂无净值时为 null */
+            holdingGain: string | null;
+            /**
+             * @description 持有收益率 = 持有收益 ÷ 总成本（比值，不是百分数），四舍五入到 4 位；暂无净值或总成本为 0 时为 null
+             * @example 0.0123
+             */
+            holdingGainRate: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description 份额为 0 且没有任何在途交易；按当前状态派生 */
+            isCleared: boolean;
+            /** @description 市值 = 份额 × 最新净值，四舍五入到 2 位；暂无净值时为 null（不是 0） */
+            marketValue: string | null;
+            /** @description 最新单位净值，4 位小数；暂无净值时为 null */
+            nav: string | null;
+            /** @description 最新净值日期；暂无净值时为 null */
+            navDate: string | null;
+            /**
+             * @description 加仓在途金额合计，2 位小数；不计入份额或成本
+             * @example 100.01
+             */
+            pendingAmount: string;
+            /** @description 在途减仓与调仓转出预留份额合计，4 位小数 */
+            pendingShares: string;
+            /** @description 份额 × 今日之前最近一期已公布净值，8 位小数；汇总仅计入今日收益可用的持仓；缺失为 null */
+            previousMarketValue: string | null;
+            /** @description 已实现收益，2 位小数；跨持有周期保留并累加 */
+            realizedGain: string;
+            /** @description 已实现收益对应的累计结转成本，2 位小数；校准与再次加仓均保留 */
+            realizedGainCost: string;
+            /**
+             * @description 份额，4 位小数
+             * @example 1000.0000
+             */
+            shares: string;
+            /** @description 建仓快照日期 YYYY-MM-DD */
+            snapshotDate: string;
+            /** @description 今日收益（元），2 位小数；不可用为 null。估算 = 份额 × 上一净值 × 估值涨跌幅，确认 = 份额 ×（当日净值 − 上一净值） */
+            todayGain: string | null;
+            /** @description 今日收益所属日期，按注入时钟的 Asia/Shanghai 日期 YYYY-MM-DD */
+            todayGainDate: string;
+            /** @description 今日收益 ÷ 上一市值，比值、4 位小数；分母为 0 或缺失为 null */
+            todayGainRate: string | null;
+            /**
+             * @description 估算 / 确认 / 不可用；休市与盘前不沿用上一交易日收益
+             * @enum {string}
+             */
+            todayGainStatus: "estimated" | "confirmed" | "unavailable";
+            /**
+             * @description 总成本，2 位小数
+             * @example 1234.56
+             */
+            totalCost: string;
+            /** @description 累计收益 = 持有收益 + 已实现收益，2 位小数；缺失为 null */
+            totalGain: string | null;
+            /** @description 成本单价 = 总成本 ÷ 份额，四舍五入到 4 位；份额为 0 时为 null */
+            unitPrice: string | null;
+        };
+        PositionCalibrate: {
+            /**
+             * @description 份额，最多 4 位小数
+             * @example 1000.0000
+             */
+            shares: string;
+            /**
+             * @description 总成本（元），最多 2 位小数；与 unitPrice 二选一
+             * @example 1234.56
+             */
+            totalCost?: string;
+            /**
+             * @description 单价（元/份），最多 4 位小数；与 totalCost 二选一，总成本 = 份额 × 单价，四舍五入到 2 位
+             * @example 1.2346
+             */
+            unitPrice?: string;
+        };
+        PositionCreate: {
+            /**
+             * Format: uuid
+             * @description 自己的渠道 id
+             */
+            channelId: string;
+            /**
+             * @description 基金代码，必须是存在的基金
+             * @example 000001
+             */
+            fundCode: string;
+            /**
+             * @description 份额，最多 4 位小数
+             * @example 1000.0000
+             */
+            shares: string;
+            /**
+             * Format: date
+             * @description 快照日期 YYYY-MM-DD，缺省为今天（上海时间）
+             * @example 2026-11-06
+             */
+            snapshotDate?: string;
+            /**
+             * @description 总成本（元），最多 2 位小数；与 unitPrice 二选一
+             * @example 1234.56
+             */
+            totalCost?: string;
+            /**
+             * @description 单价（元/份），最多 4 位小数；与 totalCost 二选一，总成本 = 份额 × 单价，四舍五入到 2 位
+             * @example 1.2346
+             */
+            unitPrice?: string;
+        };
+        PositionList: {
+            items: components["schemas"]["Position"][];
+        };
+        PositionSummary: {
+            /** @description 可取得净值的持仓持有收益合计，2 位小数；全部缺失为 null */
+            holdingGain: string | null;
+            /** @description 持有收益合计 ÷ 可取得净值的持仓成本合计，比值、4 位小数；分母为 0 为 null */
+            holdingGainRate: string | null;
+            /** @description valuationComplete 与 todayGainComplete 均为 true；空持仓为 true */
+            isComplete: boolean;
+            /** @description 份额 × 今日之前最近一期已公布净值，金额 2 位小数；汇总计算保留完整精度；仅计入今日收益可用的持仓；缺失为 null */
+            previousMarketValue: string | null;
+            /** @description 已实现收益，2 位小数；跨持有周期保留并累加 */
+            realizedGain: string;
+            /** @description 今日收益（元），2 位小数；不可用为 null。估算 = 份额 × 上一净值 × 估值涨跌幅，确认 = 份额 ×（当日净值 − 上一净值） */
+            todayGain: string | null;
+            /** @description 所有持仓今日收益均可用；不可用的持仓及其分母不计入今日收益及收益率 */
+            todayGainComplete: boolean;
+            /** @description 今日收益所属日期，按注入时钟的 Asia/Shanghai 日期 YYYY-MM-DD */
+            todayGainDate: string;
+            /** @description 今日收益 ÷ 上一市值，比值、4 位小数；分母为 0 或缺失为 null */
+            todayGainRate: string | null;
+            /**
+             * @description 仅看可计入的持仓：估算 / 确认 / 两者混合 / 无可用收益 / 没有可计算的持仓
+             * @enum {string}
+             */
+            todayGainStatus: "estimated" | "confirmed" | "mixed" | "unavailable" | "none";
+            /** @description 可取得净值的持仓市值合计，2 位小数；有持仓但全部缺失为 null，空持仓为 0.00 */
+            totalAssets: string | null;
+            /** @description 全部持仓总成本合计，2 位小数 */
+            totalCost: string;
+            /** @description 累计收益 = 持有收益 + 已实现收益，2 位小数；缺失为 null */
+            totalGain: string | null;
+            /** @description 所有持仓市值与持有收益均可用；缺净值时不计入其市值与持有收益，累计收益仍包含全部已实现收益 */
+            valuationComplete: boolean;
+        };
+        RecurringPlan: {
+            active: boolean;
+            amount: string;
+            /** Format: uuid */
+            channelId: string;
+            feeRate: string;
+            /** @enum {string} */
+            frequency: "daily" | "weekly" | "monthly";
+            frequencyDay: number | null;
+            fundCode: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            nextRunDate: string | null;
+            /** Format: date */
+            startDate: string;
+        };
+        RecurringPlanCreate: {
+            /** @description 新建时省略为 true */
+            active?: boolean;
+            /** @example 100.00 */
+            amount: string;
+            /** Format: uuid */
+            channelId: string;
+            /**
+             * @description 0–1 的费率比值，最多 6 位小数；新建时省略为 0
+             * @example 0.0015
+             */
+            feeRate?: string;
+            /** @enum {string} */
+            frequency: "daily" | "weekly" | "monthly";
+            /** @description 每日省略；每周为 ISO 星期 1–7；每月为 1–31，超过月末则取月末 */
+            frequencyDay?: number;
+            fundCode: string;
+            /**
+             * Format: date
+             * @description 新建时省略为上海当前日期
+             */
+            startDate?: string;
+        };
+        RecurringPlanUpdate: {
+            /** @description 新建时省略为 true */
+            active?: boolean;
+            /** @example 100.00 */
+            amount?: string;
+            /** Format: uuid */
+            channelId?: string;
+            /**
+             * @description 0–1 的费率比值，最多 6 位小数；新建时省略为 0
+             * @example 0.0015
+             */
+            feeRate?: string;
+            /** @enum {string} */
+            frequency?: "daily" | "weekly" | "monthly";
+            /** @description 每日省略；每周为 ISO 星期 1–7；每月为 1–31，超过月末则取月末 */
+            frequencyDay?: number | null;
+            fundCode?: string;
+            /**
+             * Format: date
+             * @description 新建时省略为上海当前日期
+             */
+            startDate?: string;
+        };
+        SellTradeCreate: {
+            /** @description 是否在 15:00 前；false 含 15:00 整。省略时按当前上海时间判断 */
+            beforeCutoff?: boolean;
+            /**
+             * @description 买入或卖出费率比值，0–1，最多 6 位小数
+             * @example 0.0015
+             */
+            feeRate: string;
+            /** @description 减仓份额，必须大于 0 且不超过可用份额，最多 4 位小数 */
+            shares: string;
+            /**
+             * Format: date
+             * @description 提交日 YYYY-MM-DD；省略为上海今天，填写时必须同时提供 beforeCutoff
+             */
+            submittedDate?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "sell";
+        };
+        Session: {
+            /**
+             * @description 会话设备：web 网页（httpOnly Cookie）、miniprogram 小程序（请求头携带令牌）
+             * @enum {string}
+             */
+            device: "web" | "miniprogram";
+            /**
+             * Format: date-time
+             * @description 会话过期时间
+             */
+            expiresAt: string;
+        };
+        StudioAccountExportV1: {
+            accessTokens: {
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                lastUsedAt: string | null;
+                name: string;
+                /** Format: date-time */
+                revokedAt: string | null;
+                /** @enum {string} */
+                scope: "read" | "write";
+            }[];
+            channels: {
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: uuid */
+                id: string;
+                name: string;
+                sortOrder: number;
+            }[];
+            /** Format: date-time */
+            exportedAt: string;
+            positions: {
+                /** Format: uuid */
+                channelId: string;
+                /** Format: date-time */
+                createdAt: string;
+                fundCode: string;
+                /** Format: uuid */
+                id: string;
+                realizedGain: string;
+                realizedGainCost: string;
+                shares: string;
+                /** Format: date */
+                snapshotDate: string;
+                totalCost: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            recurringPlans: components["schemas"]["StudioExportRecurringPlanV1"][];
+            switches: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                sourcePositionId: string;
+                targetFundCode: string;
+            }[];
+            trades: components["schemas"]["StudioExportTradeV1"][];
+            user: {
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: uuid */
+                id: string;
+                nickname: string | null;
+            };
+            /** @enum {number} */
+            version: 1;
+            watchlist: {
+                anchorAt: string | null;
+                anchorPrice: string | null;
+                code: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** @enum {string} */
+                kind: "fund" | "index";
+            }[];
+        };
+        StudioExportRecurringPlanV1: {
+            active: boolean;
+            amount: string;
+            /** Format: uuid */
+            channelId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: date
+             * @description 下一期名义日期，执行日按交易日历计算
+             */
+            cursorDate: string | null;
+            feeRate: string;
+            /** @enum {string} */
+            frequency: "daily" | "weekly" | "monthly";
+            frequencyDay: number | null;
+            fundCode: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            startDate: string;
+        };
+        StudioExportTradeV1: components["schemas"]["Trade"] & {
+            /** Format: date-time */
+            createdAt: string;
+        };
+        StudioImportCommit: components["schemas"]["StudioImportEnvelope"] & {
+            digest: string;
+        };
+        StudioImportEnvelope: {
+            batchId: string;
+            records: {
+                channels: ({
+                    /** Format: uuid */
+                    existingChannelId?: string;
+                    externalId: string;
+                    name: string;
+                } | {
+                    externalId: string;
+                    unsupportedReason: string;
+                })[];
+                positions: ({
+                    channelExternalId: string;
+                    externalId: string;
+                    fundCode: string;
+                    realizedGain?: string;
+                    realizedGainCost?: string;
+                    shares: string;
+                    /** Format: date */
+                    snapshotDate: string;
+                    totalCost: string;
+                } | {
+                    externalId: string;
+                    unsupportedReason: string;
+                })[];
+                recurringPlans: ({
+                    active: boolean;
+                    amount: string;
+                    channelExternalId?: string;
+                    externalId: string;
+                    feeRate: string;
+                    /** @enum {string} */
+                    frequency: "daily" | "weekly" | "monthly";
+                    frequencyDay?: number;
+                    fundCode: string;
+                    /** Format: date */
+                    startDate: string;
+                } | {
+                    externalId: string;
+                    unsupportedReason: string;
+                })[];
+                trades: ({
+                    amount?: string;
+                    /** Format: date */
+                    applicationDate?: string;
+                    beforeCutoff?: boolean;
+                    confirmedNav?: string;
+                    confirmedShares?: string;
+                    externalId: string;
+                    feeRate?: string;
+                    /** @enum {boolean} */
+                    includedInSnapshot?: true;
+                    /** @enum {string} */
+                    kind: "buy" | "sell" | "transferOut" | "transferIn";
+                    positionExternalId: string;
+                    /** Format: date */
+                    settlementDate?: string;
+                    shares?: string;
+                    /** @enum {string} */
+                    status: "pending" | "confirmed";
+                    /** Format: date */
+                    submittedDate?: string;
+                } | {
+                    externalId: string;
+                    unsupportedReason: string;
+                })[];
+                watchlist: ({
+                    /** Format: date-time */
+                    anchorAt?: string;
+                    /** Format: date */
+                    anchorDate?: string;
+                    anchorPrice?: string;
+                    code: string;
+                    externalId: string;
+                    /** @enum {string} */
+                    kind: "fund" | "index";
+                    platform?: string;
+                } | {
+                    externalId: string;
+                    unsupportedReason: string;
+                })[];
+            };
+            sourceId: string;
+            /** @enum {number} */
+            version: 1;
+        };
+        StudioImportReport: {
+            accepted: {
+                /** @enum {string} */
+                action: "create" | "link" | "alreadyImported";
+                externalId: string;
+                /** @enum {string} */
+                kind: "channels" | "positions" | "trades" | "watchlist" | "recurringPlans";
+                targetId?: string;
+            }[];
+            batchId: string;
+            /** Format: date-time */
+            committedAt: string | null;
+            conflicts: {
+                code: string;
+                externalId: string;
+                /** @enum {string} */
+                kind: "channels" | "positions" | "trades" | "watchlist" | "recurringPlans";
+                reason: string;
+                targetId?: string;
+            }[];
+            digest: string;
+            sourceId: string;
+            /** @enum {string} */
+            status: "previewed" | "committed";
+            unsupported: {
+                code: string;
+                externalId: string;
+                /** @enum {string} */
+                kind: "channels" | "positions" | "trades" | "watchlist" | "recurringPlans";
+                reason: string;
+                targetId?: string;
+            }[];
+            /** @enum {number} */
+            version: 1;
+        };
+        Switch: {
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["Trade"][];
+            /** Format: uuid */
+            sourcePositionId: string;
+            targetFundCode: string;
+        };
+        SwitchCreate: {
+            /** @description 是否在 15:00 前；false 含 15:00 整。省略时按当前上海时间判断 */
+            beforeCutoff?: boolean;
+            /**
+             * @description 买入或卖出费率比值，0–1，最多 6 位小数
+             * @example 0.0015
+             */
+            inFeeRate: string;
+            /**
+             * @description 买入或卖出费率比值，0–1，最多 6 位小数
+             * @example 0.0015
+             */
+            outFeeRate: string;
+            shares: string;
+            /**
+             * Format: date
+             * @description 提交日 YYYY-MM-DD；省略为上海今天，填写时必须同时提供 beforeCutoff
+             */
+            submittedDate?: string;
+            /** Format: uuid */
+            targetChannelId: string;
+            targetFundCode: string;
+        };
+        Trade: {
+            /** @description 金额，2 位小数；未有金额时为 null */
+            amount: string | null;
+            /** @description 申请所属交易日 YYYY-MM-DD */
+            applicationDate: string;
+            beforeCutoff: boolean;
+            /** @description 确认净值，4 位小数；在途为 null */
+            confirmedNav: string | null;
+            /** @description 确认份额，4 位小数；在途为 null */
+            confirmedShares: string | null;
+            /** @description 费率比值，6 位小数 */
+            feeRate: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description 持仓 id；目标尚无持仓的调仓转入为 null，目标建立时立即关联
+             */
+            positionId: string | null;
+            provenance: components["schemas"]["TradeProvenance"];
+            /** @description 预计确认日 YYYY-MM-DD */
+            settlementDate: string;
+            /** @description 申请份额，4 位小数；按金额加仓时为 null */
+            shares: string | null;
+            /** @description 兼容原有客户端的来源字符串 */
+            source: string;
+            /**
+             * @description 在途、已确认
+             * @enum {string}
+             */
+            status: "pending" | "confirmed";
+            /** @description 提交日 YYYY-MM-DD */
+            submittedDate: string;
+            /**
+             * Format: uuid
+             * @description 调仓关联 id；非调仓为 null
+             */
+            switchId: string | null;
+            /**
+             * @description 加仓、减仓、调仓转出、调仓转入
+             * @enum {string}
+             */
+            type: "buy" | "sell" | "switch_out" | "switch_in";
+        };
+        TradeCreate: components["schemas"]["BuyTradeCreate"] | components["schemas"]["SellTradeCreate"];
+        TradeList: {
+            items: components["schemas"]["Trade"][];
+        };
+        /** @description 由服务端在创建交易时记录的来源快照 */
+        TradeProvenance: {
+            /**
+             * Format: uuid
+             * @description 定投计划或访问令牌的 id
+             */
+            id: string | null;
+            /** @enum {string} */
+            kind: "legacy" | "web" | "miniprogram" | "recurring" | "mcp";
+            /** @description 交易提交时保存的来源名称 */
+            name: string | null;
+        };
+        UpstreamStatus: {
+            /**
+             * Format: date-time
+             * @description 本进程最近一次从该上游取到、通过全部校验并被采用的数据的时间；坏数据、合法空结果与缓存命中都不刷新。启动以来从未成功为 null。
+             */
+            lastSuccessAt: string | null;
+        };
+        UserProfile: components["schemas"]["UserSummary"] & {
+            /** @description 用户昵称，未设置时为 null */
+            nickname: string | null;
+            /** @description 用户尚未设置或跳过昵称 */
+            nicknamePromptPending: boolean;
+        };
+        UserSummary: {
+            /**
+             * @description 用户 id
+             * @example 0199c4d0-...
+             */
+            id: string;
+        };
+        WatchlistItem: {
+            /** @description 来源日期（基金净值）或行情时刻（指数），缺失时为 null */
+            anchorAt: string | null;
+            anchorPrice: string | null;
+            changeSinceAnchorPercent: string | null;
+            code: string | ("000001.SH" | "399001.SZ" | "399006.SZ" | "HSI.HK");
+            currentPrice: string | null;
+            /** @enum {string} */
+            kind: "fund" | "index";
+            /** @description 来源日期（基金净值）或行情时刻（指数），缺失时为 null */
+            quoteAt: string | null;
+        };
+        WeChatLoginResult: {
+            session: components["schemas"]["Session"] & {
+                /** @enum {string} */
+                device?: "miniprogram";
+            };
+            /** @description 会话令牌；后续请求使用 Authorization: Bearer <token> */
+            token: string;
+            user: components["schemas"]["UserSummary"];
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;
