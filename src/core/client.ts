@@ -70,6 +70,10 @@ function origin(): string {
   }
 }
 
+export function mcpHref(): string {
+  return `${origin() || window.location.origin}/mcp`;
+}
+
 export function coreHref(path: string): string {
   return `${origin()}${checkedPath(path)}`;
 }
