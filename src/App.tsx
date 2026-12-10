@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpen, ChartNoAxesCombined, Moon, Settings, Sun } from 'lucide-react';
 import { GlowGrid } from './components/GlowGrid';
 import { ThemeProvider, useTheme } from './services/ThemeContext';
-import { LanguageProvider } from './services/i18n';
-import { EdgeSwipeProvider } from './services/edgeSwipeState';
 import { core, CoreError, type StudioAccount } from './core/client';
 import Login from './core/Login';
 import Ledger from './core/Ledger';
@@ -132,25 +130,25 @@ function AppContent() {
     <div className="app-shell core-auth-shell">
       <GlowGrid aria-hidden="true" />
       <main className="app-shell__content core-auth-content">
-      {session.state === 'loading' ? (
-        <p role="status">正在检查登录状态…</p>
-      ) : session.state === 'error' ? (
-        <section className="glass-card core-session-error">
-          <h1>无法连接账户服务</h1>
-          <p>请检查网络后重试。</p>
-          <button
-            className="core-primary"
-            onClick={() => {
-              setSession({ state: 'loading' });
-              void refresh();
-            }}
-          >
-            重试
-          </button>
-        </section>
-      ) : (
-        <Login onAuthenticated={refresh} />
-      )}
+        {session.state === 'loading' ? (
+          <p role="status">正在检查登录状态…</p>
+        ) : session.state === 'error' ? (
+          <section className="glass-card core-session-error">
+            <h1>无法连接账户服务</h1>
+            <p>请检查网络后重试。</p>
+            <button
+              className="core-primary"
+              onClick={() => {
+                setSession({ state: 'loading' });
+                void refresh();
+              }}
+            >
+              重试
+            </button>
+          </section>
+        ) : (
+          <Login onAuthenticated={refresh} />
+        )}
       </main>
     </div>
   );
@@ -159,11 +157,7 @@ function AppContent() {
 export default function App() {
   return (
     <ThemeProvider>
-      <LanguageProvider>
-        <EdgeSwipeProvider>
-          <AppContent />
-        </EdgeSwipeProvider>
-      </LanguageProvider>
+      <AppContent />
     </ThemeProvider>
   );
 }

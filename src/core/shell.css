@@ -175,3 +175,11 @@ button:disabled {
   min-height: auto;
   width: 100%;
 }
+
+.app-stage input[type='checkbox'] {
+  appearance: auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  vertical-align: middle;
+  accent-color: var(--app-shell-accent);
+}

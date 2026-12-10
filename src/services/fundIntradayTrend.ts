@@ -1,5 +1,9 @@
-import type { IntradayPoint } from './api';
 import type { EquityHolding } from '../types';
+
+export interface IntradayPoint {
+  time: string;
+  price: number;
+}
 
 export interface FundIntradayPoint {
   /** Time string in HH:MM format */

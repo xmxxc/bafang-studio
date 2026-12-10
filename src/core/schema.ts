@@ -938,7 +938,7 @@ export interface paths {
         put?: never;
         /**
          * 申请扫码登录票据
-         * @description 匿名申请，返回带票据 scene 的小程序码图片（base64）。默认有效 5 分钟，临时 __Host-bafang_qr Cookie 绑定发起浏览器，在票据到期后额外保留 5 分钟供读取过期状态。IP 每分钟最多 5 次。
+         * @description 匿名申请，默认生成带票据 scene 的官方小程序码。选择 manual 生成普通 PNG 二维码，由小程序内「我的 → 扫一扫登录网页」识别。票据默认有效 5 分钟，临时 __Host-bafang_qr Cookie 绑定发起浏览器，在票据到期后额外保留 5 分钟供读取过期状态。IP 每分钟最多 5 次。
          */
         post: {
             parameters: {
@@ -947,7 +947,14 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        mode?: "manual";
+                    };
+                };
+            };
             responses: {
                 /** @description 票据已生成 */
                 201: {
@@ -965,6 +972,15 @@ export interface paths {
                             };
                             ticketId: string;
                         };
+                    };
+                };
+                /** @description validation_error：二维码模式请求不合法 */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
                 /** @description rate_limited：请求过于频繁 */

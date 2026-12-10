@@ -2,6 +2,10 @@
 
 本文件为 AI agent 提供代码库开发指引。所有内容必须以**简体中文**书写；技术术语（如 React、TypeScript、Dexie）、代码标识符（函数名、文件路径）、命令行和 Git commit message 可使用英文。
 
+## 当前工作台
+
+运行入口为 `src/App.tsx` 与 `src/core/`。网页登录、账本、行情及设置由同源 bafang-core 提供，财务事实与交易状态采用 core 的响应。旧 IndexedDB 仅由迁移工具只读访问。更新 API 类型使用 `pnpm generate:core-schema`；发布流程与验收见 [部署](docs/studio-deployment.md) 和 [工作台规格](docs/studio-core.md)。以下上游实现说明供维护保留的历史样式、纯计算及迁移兼容性时查阅。
+
 ## 语言约束
 
 - 正文、说明、注释一律使用简体中文。

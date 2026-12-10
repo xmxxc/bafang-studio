@@ -174,11 +174,11 @@ it('显示已清仓记录并在筛选渠道后移除旧持仓', async () => {
     throw new Error('unexpected');
   });
   render(<Ledger account={{ id: 'user' }} onFund={vi.fn()} revision={0} onChange={vi.fn()} />);
-  expect(await screen.findByText('000003')).toBeInTheDocument();
+  expect((await screen.findAllByText('000003')).length).toBeGreaterThan(0);
   expect(screen.getByText(/已清仓/)).toBeInTheDocument();
   fireEvent.click((await screen.findAllByRole('button', { name: '管理持仓 / 交易' }))[1]);
   fireEvent.click(screen.getByRole('button', { name: '支付宝' }));
-  await screen.findByText('000003');
+  await screen.findAllByText('000003');
   expect(screen.queryByText(/银行：持仓与交易/)).not.toBeInTheDocument();
 });
 

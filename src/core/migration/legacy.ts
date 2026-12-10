@@ -420,7 +420,11 @@ export async function buildImport(
   const count = Object.values(records).reduce((n, rows) => n + rows.length, 0);
   const groups: ImportEnvelope['records'][] = [];
   const empty = (): ImportEnvelope['records'] => ({
-    channels: [], positions: [], trades: [], watchlist: [], recurringPlans: [],
+    channels: [],
+    positions: [],
+    trades: [],
+    watchlist: [],
+    recurringPlans: [],
   });
   if (count <= 100) {
     groups.push(records);
@@ -449,12 +453,16 @@ export async function buildImport(
     }
     if (size) groups.push(group);
   }
-  const envelopes = await Promise.all(groups.map(async (batch) => {
-    const bytes = new TextEncoder().encode(JSON.stringify({ sourceId: snapshot.sourceId, records: batch }));
-    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) =>
-      b.toString(16).padStart(2, '0'),
-    ).join('');
-    return { version: 1 as const, sourceId: snapshot.sourceId!, batchId: hash, records: batch };
-  }));
+  const envelopes = await Promise.all(
+    groups.map(async (batch) => {
+      const bytes = new TextEncoder().encode(
+        JSON.stringify({ sourceId: snapshot.sourceId, records: batch }),
+      );
+      const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) =>
+        b.toString(16).padStart(2, '0'),
+      ).join('');
+      return { version: 1 as const, sourceId: snapshot.sourceId!, batchId: hash, records: batch };
+    }),
+  );
   return { envelope: envelopes[0], envelopes, warnings };
 }

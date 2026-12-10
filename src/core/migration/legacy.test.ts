@@ -154,3 +154,53 @@ it('保留来源标识，使用原始 ID 区分渠道与仅自选基金，并稳
   ).not.toBe(a.envelope.batchId);
   vi.unstubAllGlobals();
 });
+
+it('大型账本按渠道优先稳定分批，并保留跨批原始关系', async () => {
+  const { webcrypto } = await import('node:crypto');
+  const { buildImport } = await import('./legacy');
+  vi.stubGlobal('crypto', webcrypto);
+  const snapshot = {
+    version: 1 as const,
+    sourceId: 'source-large',
+    database: name,
+    schemaVersion: 6,
+    stores: {
+      accounts: [{ id: 1, name: '银行' }],
+      funds: Array.from({ length: 101 }, (_, i) => ({
+        id: i + 1,
+        code: '000001',
+        platform: '银行',
+        holdingShares: 1,
+        costPrice: 2,
+        pendingTransactions: i === 100 ? [{ id: 'old', settled: true }] : [],
+      })),
+    },
+  };
+  const options = {
+    snapshotDate: '2024-02-01',
+    planChannel: '',
+    fundChannels: {},
+    channelLinks: {},
+  };
+  const first = await buildImport(snapshot, options);
+  const replay = await buildImport(snapshot, options);
+  expect(first.envelopes.map((batch) => batch.batchId)).toEqual(
+    replay.envelopes.map((batch) => batch.batchId),
+  );
+  expect(first.envelopes).toHaveLength(3);
+  expect(first.envelopes[0].records.channels).toMatchObject([{ externalId: '1' }]);
+  expect(first.envelopes[0].records.positions).toHaveLength(0);
+  expect(first.envelopes.flatMap((batch) => batch.records.positions)).toHaveLength(101);
+  expect(first.envelopes.flatMap((batch) => batch.records.positions)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ externalId: '101', channelExternalId: '1' }),
+    ]),
+  );
+  expect(first.envelopes.flatMap((batch) => batch.records.trades)).toMatchObject([
+    { externalId: '101:old', unsupportedReason: expect.any(String) },
+  ]);
+  expect(first.envelopes.every((batch) => Object.values(batch.records).flat().length <= 100)).toBe(
+    true,
+  );
+  vi.unstubAllGlobals();
+});

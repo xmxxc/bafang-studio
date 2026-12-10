@@ -18,7 +18,10 @@ export default defineConfig(({ mode }) => {
   const outDir = env.VITE_BUILD_OUT_DIR || 'dist';
   const revision = buildRevision();
   const proxy = env.VITE_CORE_PROXY_TARGET
-    ? { '/v1': { target: env.VITE_CORE_PROXY_TARGET, changeOrigin: true }, '/mcp': { target: env.VITE_CORE_PROXY_TARGET, changeOrigin: true } }
+    ? {
+        '/v1': { target: env.VITE_CORE_PROXY_TARGET, changeOrigin: true },
+        '/mcp': { target: env.VITE_CORE_PROXY_TARGET, changeOrigin: true },
+      }
     : undefined;
 
   return {

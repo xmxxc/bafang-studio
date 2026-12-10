@@ -13,6 +13,7 @@ interface Prepared {
   total?: number;
   expiresAt?: number;
   needsReview?: boolean;
+  uncertain?: boolean;
 }
 const button = 'rounded-xl border border-[var(--app-shell-line)] px-4 py-2 disabled:opacity-50';
 const recoveryKey = (id: string) => `studio-import-recovery-v1:${id}`;
@@ -47,6 +48,18 @@ export default function LegacyMigration({
     setChannelLinks({});
     setFundChannels({});
     setPlanChannel('');
+    const raw = localStorage.getItem(recoveryKey(account.id));
+    if (raw) {
+      try {
+        const saved = JSON.parse(raw) as Prepared;
+        if (saved.expiresAt && saved.expiresAt <= Date.now()) {
+          localStorage.removeItem(recoveryKey(account.id));
+          setError('本地恢复记录已过期并清除，请重新读取原始备份预览');
+        }
+      } catch {
+        setError('本地恢复记录无效，请检查浏览器数据');
+      }
+    }
   }, [account.id]);
   function invalidate() {
     setPrepared(null);
@@ -113,6 +126,15 @@ export default function LegacyMigration({
   async function doPreview() {
     if (!snapshot) return;
     const id = account.id;
+    const existing = localStorage.getItem(recoveryKey(id));
+    if (existing) {
+      const saved = JSON.parse(existing) as Prepared;
+      if (saved.expiresAt && saved.expiresAt <= Date.now()) {
+        localStorage.removeItem(recoveryKey(id));
+        throw new Error('本地恢复记录已过期并清除，请再次预览');
+      }
+      throw new Error('存在未完成的导入，请先查询或恢复上次导入状态');
+    }
     await verifyAccount(id);
     const result = await buildImport(snapshot, {
       snapshotDate,
@@ -122,8 +144,12 @@ export default function LegacyMigration({
     });
     setWarnings(result.warnings);
     const next: Prepared = {
-      accountId: id, envelope: result.envelopes[0], report: null,
-      remaining: result.envelopes.slice(1), batchNumber: 1, total: result.envelopes.length,
+      accountId: id,
+      envelope: result.envelopes[0],
+      report: null,
+      remaining: result.envelopes.slice(1),
+      batchNumber: 1,
+      total: result.envelopes.length,
       expiresAt: Date.now() + retentionMs,
     };
     save(next);
@@ -132,18 +158,24 @@ export default function LegacyMigration({
   async function previewBatch(target: Prepared) {
     await verifyAccount(target.accountId);
     const report = await core<ImportReport>('/v1/me/imports/preview', {
-      method: 'POST', body: target.envelope,
+      method: 'POST',
+      body: target.envelope,
     });
     validateReport(report, target.envelope);
     if (currentAccount.current !== target.accountId) throw new Error('账号已变化，请重新预览');
-    save({ ...target, report, needsReview: false });
+    if (report.status === 'committed') finishBatch(target, report);
+    else save({ ...target, report, needsReview: false });
   }
   function finishBatch(target: Prepared, report: ImportReport) {
     const remaining = target.remaining ?? [];
     if (remaining.length) {
       const next: Prepared = {
-        ...target, envelope: remaining[0], report: null, remaining: remaining.slice(1),
-        batchNumber: (target.batchNumber ?? 1) + 1, needsReview: false,
+        ...target,
+        envelope: remaining[0],
+        report: null,
+        remaining: remaining.slice(1),
+        batchNumber: (target.batchNumber ?? 1) + 1,
+        needsReview: false,
       };
       localStorage.setItem(recoveryKey(target.accountId), JSON.stringify(next));
       if (currentAccount.current === target.accountId) {
@@ -176,6 +208,7 @@ export default function LegacyMigration({
       save(saved);
       return;
     }
+    save(saved);
     try {
       const report = await core<ImportReport>(
         `/v1/me/imports/${encodeURIComponent(saved.envelope.batchId)}`,
@@ -203,17 +236,19 @@ export default function LegacyMigration({
       return;
     const target = prepared;
     await verifyAccount(target.accountId);
+    save({ ...target, uncertain: true });
     try {
       const report = await core<ImportReport>('/v1/me/imports/commit', {
         method: 'POST',
         body: { ...target.envelope, digest: target.report!.digest },
       });
       validateReport(report, target.envelope);
-      if (report.status !== 'committed') throw new Error('服务端未确认导入完成，请查询状态');
+      if (report.status !== 'committed' || report.digest !== target.report!.digest)
+        throw new Error('服务端未确认导入完成，请查询状态');
       finishBatch(target, report);
     } catch (e) {
       if (e instanceof CoreError && e.status === 409) {
-        save({ ...target, needsReview: true });
+        save({ ...target, needsReview: true, uncertain: false });
         throw new Error('导入条件已变化，请重新预览');
       }
       throw new Error('提交结果尚未确认，请查询导入状态；重试将使用同一批次。');
@@ -231,7 +266,9 @@ export default function LegacyMigration({
       <div className="flex flex-wrap gap-2">
         <button
           className={button}
-          disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))}
+          disabled={
+            busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))
+          }
           onClick={() =>
             void run(async () => {
               const data = await readLegacySnapshot();
@@ -248,7 +285,9 @@ export default function LegacyMigration({
             aria-label="选择迁移备份"
             type="file"
             accept="application/json,.json"
-            disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))}
+            disabled={
+              busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))
+            }
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = '';
@@ -260,7 +299,7 @@ export default function LegacyMigration({
             }}
           />
         </label>
-        <button className={button} disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))} onClick={() => void run(recover)}>
+        <button className={button} disabled={busy} onClick={() => void run(recover)}>
           查询或恢复上次导入状态
         </button>
       </div>
@@ -273,7 +312,13 @@ export default function LegacyMigration({
             {preview.funds.length} 条，自选 {preview.watchlists.length} 条。来源：
             {snapshot.sourceId}
           </p>
-          <button className={button} disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))} onClick={download}>
+          <button
+            className={button}
+            disabled={
+              busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))
+            }
+            onClick={download}
+          >
             下载原始数据备份（JSON v1）
           </button>
           <label className="block">
@@ -281,7 +326,9 @@ export default function LegacyMigration({
             <input
               type="date"
               value={snapshotDate}
-              disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))}
+              disabled={
+                busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))
+              }
               onChange={(e) => {
                 invalidate();
                 setSnapshotDate(e.target.value);
@@ -304,7 +351,10 @@ export default function LegacyMigration({
                     选择渠道{' '}
                     <select
                       value={fundChannels[String(f.id)] ?? ''}
-                      disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))}
+                      disabled={
+                        busy ||
+                        !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))
+                      }
                       onChange={(e) => {
                         invalidate();
                         setFundChannels({ ...fundChannels, [String(f.id)]: e.target.value });
@@ -329,7 +379,10 @@ export default function LegacyMigration({
               定投计划所属渠道{' '}
               <select
                 value={planChannel}
-                disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))}
+                disabled={
+                  busy ||
+                  !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))
+                }
                 onChange={(e) => {
                   invalidate();
                   setPlanChannel(e.target.value);
@@ -363,7 +416,9 @@ export default function LegacyMigration({
           </p>
           <button
             className={`${button} bg-[var(--app-accent)] text-white`}
-            disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))}
+            disabled={
+              busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))
+            }
             onClick={() => void run(doPreview)}
           >
             发送到 Core 预览
@@ -373,80 +428,98 @@ export default function LegacyMigration({
       {warnings.map((w, i) => (
         <p key={i}>{w}</p>
       ))}
-      {prepared && prepared.accountId === account.id && (
-        !prepared.report || prepared.needsReview ? (
+      {prepared &&
+        prepared.accountId === account.id &&
+        (!prepared.report || prepared.needsReview ? (
           <div className="space-y-3">
-            <p>第 {prepared.batchNumber ?? 1} / {prepared.total ?? 1} 批等待服务端预览。</p>
-            <button className={button} disabled={busy} onClick={() => void run(() => previewBatch(prepared))}>预览当前批次</button>
+            <p>
+              第 {prepared.batchNumber ?? 1} / {prepared.total ?? 1} 批等待服务端预览。
+            </p>
+            <button
+              className={button}
+              disabled={busy}
+              onClick={() => void run(() => previewBatch(prepared))}
+            >
+              预览当前批次
+            </button>
           </div>
         ) : (
-        <div className="space-y-3">
-          <h3 className="font-bold">
-            {prepared.report.status === 'committed' ? '导入回执' : 'Core 预览结果'}
-          </h3>
-          <p>第 {prepared.batchNumber ?? 1} / {prepared.total ?? 1} 批；批次：{prepared.envelope.batchId}</p>
-          {(['accepted', 'conflicts', 'unsupported'] as const).map((group) => (
-            <div key={group}>
-              <h4 className="font-bold">
-                {group === 'accepted' ? '可处理' : group === 'conflicts' ? '冲突' : '不支持'}（
-                {prepared.report[group].length}）
-              </h4>
-              <ul>
-                {prepared.report[group].map((item, i) => (
-                  <li key={i}>
-                    {item.kind} / {item.externalId}：{item.action || item.code} {item.reason}{' '}
-                    {item.targetId && `目标 ${item.targetId}`}
-                    {group === 'conflicts' &&
-                      item.kind === 'channels' &&
-                      item.targetId &&
-                      snapshot && (
-                        <button
-                          className={button}
-                          disabled={busy}
-                          onClick={() => {
-                            setChannelLinks({ ...channelLinks, [item.externalId]: item.targetId! });
-                            invalidate();
-                          }}
-                        >
-                          关联此已有渠道并重新预览
-                        </button>
-                      )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          {prepared.report.status === 'previewed' && (
-            <>
-              <label className="block">
-                <input
-                  type="checkbox"
-                  checked={confirmed}
-                  disabled={busy}
-                  onChange={(e) => setConfirmed(e.target.checked)}
-                />{' '}
-                我已核对以上结果，确认将可处理的记录导入账号 {account.id}
-              </label>
-              <button
-                className={`${button} bg-[var(--app-accent)] text-white`}
-                disabled={busy || !confirmed}
-                onClick={() => void run(commit)}
-              >
-                确认导入
-              </button>
-            </>
-          )}
-          {prepared.report.status === 'committed' && (
-            <>
-              <p role="status">本批导入已完成：{prepared.report.committedAt}</p>
-              {!!prepared.remaining?.length && (
-                <button className={button} disabled={busy || !!(prepared && (!prepared.report || prepared.report.status === 'previewed'))} onClick={() => void run(recover)}>继续下一批</button>
-              )}
-            </>
-          )}
-        </div>
-        )
-      )}
+          <div className="space-y-3">
+            <h3 className="font-bold">
+              {prepared.report.status === 'committed' ? '导入回执' : 'Core 预览结果'}
+            </h3>
+            <p>
+              第 {prepared.batchNumber ?? 1} / {prepared.total ?? 1} 批；批次：
+              {prepared.envelope.batchId}
+            </p>
+            {(['accepted', 'conflicts', 'unsupported'] as const).map((group) => (
+              <div key={group}>
+                <h4 className="font-bold">
+                  {group === 'accepted' ? '可处理' : group === 'conflicts' ? '冲突' : '不支持'}（
+                  {prepared.report[group].length}）
+                </h4>
+                <ul>
+                  {prepared.report[group].map((item, i) => (
+                    <li key={i}>
+                      {item.kind} / {item.externalId}：{item.action || item.code} {item.reason}{' '}
+                      {item.targetId && `目标 ${item.targetId}`}
+                      {group === 'conflicts' &&
+                        item.kind === 'channels' &&
+                        item.targetId &&
+                        !prepared.uncertain &&
+                        snapshot && (
+                          <button
+                            className={button}
+                            disabled={busy}
+                            onClick={() => {
+                              localStorage.removeItem(recoveryKey(account.id));
+                              setChannelLinks({
+                                ...channelLinks,
+                                [item.externalId]: item.targetId!,
+                              });
+                              invalidate();
+                            }}
+                          >
+                            关联此已有渠道并重新预览
+                          </button>
+                        )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {prepared.report.status === 'previewed' && (
+              <>
+                <label className="block">
+                  <input
+                    type="checkbox"
+                    checked={confirmed}
+                    disabled={busy}
+                    onChange={(e) => setConfirmed(e.target.checked)}
+                  />{' '}
+                  我已核对以上结果，确认将可处理的记录导入账号 {account.id}
+                </label>
+                <button
+                  className={`${button} bg-[var(--app-accent)] text-white`}
+                  disabled={busy || !confirmed}
+                  onClick={() => void run(commit)}
+                >
+                  确认导入
+                </button>
+              </>
+            )}
+            {prepared.report.status === 'committed' && (
+              <>
+                <p role="status">本批导入已完成：{prepared.report.committedAt}</p>
+                {!!prepared.remaining?.length && (
+                  <button className={button} disabled={busy} onClick={() => void run(recover)}>
+                    继续下一批
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        ))}
     </section>
   );
 }
