@@ -8,6 +8,7 @@ import Ledger from './core/Ledger';
 import Markets from './core/Markets';
 import FundInfo from './core/FundInfo';
 import AccountSettings from './core/AccountSettings';
+import { clearGitHubLinkReturn, returningFromGitHubLink } from './core/settings/github-return';
 import './core/shell.css';
 
 type Tab = 'holding' | 'markets' | 'settings';
@@ -16,7 +17,10 @@ type Session =
   | { state: 'active'; account: StudioAccount };
 
 function Authenticated({ account, onLogout }: { account: StudioAccount; onLogout: () => void }) {
-  const [tab, setTab] = useState<Tab>('holding');
+  const [tab, setTab] = useState<Tab>(() =>
+    returningFromGitHubLink(account.id) ? 'settings' : 'holding',
+  );
+  useEffect(clearGitHubLinkReturn, []);
   const [fund, setFund] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const { theme, setMode } = useTheme();
@@ -100,8 +104,10 @@ function AppContent() {
       if (current === generation.current) setSession({ state: 'active', account: result.user });
     } catch (error) {
       if (current !== generation.current) return;
-      if (error instanceof CoreError && error.status === 401) setSession({ state: 'signedOut' });
-      else setSession({ state: 'error' });
+      if (error instanceof CoreError && error.status === 401) {
+        clearGitHubLinkReturn();
+        setSession({ state: 'signedOut' });
+      } else setSession({ state: 'error' });
     }
   }, []);
   useEffect(() => {
@@ -109,6 +115,7 @@ function AppContent() {
   }, [refresh]);
   useEffect(() => {
     const unauthorized = () => {
+      clearGitHubLinkReturn();
       generation.current += 1;
       setSession({ state: 'signedOut' });
     };
@@ -121,6 +128,7 @@ function AppContent() {
         key={session.account.id}
         account={session.account}
         onLogout={() => {
+          clearGitHubLinkReturn();
           generation.current += 1;
           setSession({ state: 'signedOut' });
         }}

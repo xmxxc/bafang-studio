@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { core, coreHref } from './client';
+import { EmailLinkForm, WeChatLinkPanel } from './settings/LinkForms';
+import { rememberGitHubLink } from './settings/github-return';
 import { errorText } from './settings/errors';
 import type { StudioAccount } from './client';
 import LegacyMigration from './LegacyMigration';
@@ -10,8 +12,6 @@ type Method = { type: 'email' | 'github' | 'wechat'; display: string };
 const names = { email: '邮箱', github: 'GitHub', wechat: '微信' };
 const button =
   'rounded-xl px-4 py-2 text-sm font-medium bg-[var(--color-primary)] text-white disabled:opacity-50';
-const input =
-  'w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent px-3 py-2';
 const section = 'rounded-2xl bg-white dark:bg-gray-800 p-4 space-y-3 shadow-sm';
 
 export default function AccountSettings({
@@ -24,17 +24,23 @@ export default function AccountSettings({
   onChange: () => void;
 }) {
   const [methods, setMethods] = useState<Method[] | null>(null);
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [bind, setBind] = useState<{ code: string; expiresAt: string } | null>(null);
-  const [now, setNow] = useState(Date.now());
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [open, setOpen] = useState<'wechat' | 'email' | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [migration, setMigration] = useState(false);
   const load = async () => {
-    const result = await core<{ items: Method[] }>('/v1/me/login-methods');
-    setMethods(result.items);
+    try {
+      const result = await core<{ items: Method[] }>('/v1/me/login-methods');
+      setMethods(result.items);
+      setLoadFailed(false);
+      return result.items;
+    } catch (error) {
+      setMethods(null);
+      setLoadFailed(true);
+      throw error;
+    }
   };
   useEffect(() => {
     let active = true;
@@ -43,17 +49,15 @@ export default function AccountSettings({
         if (active) setMethods(result.items);
       })
       .catch((e) => {
-        if (active) setError(errorText(e));
+        if (active) {
+          setLoadFailed(true);
+          setError(errorText(e));
+        }
       });
     return () => {
       active = false;
     };
   }, [account.id]);
-  useEffect(() => {
-    if (!bind) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [bind]);
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
     setError('');
@@ -66,13 +70,57 @@ export default function AccountSettings({
       setBusy(false);
     }
   };
-  const expired = bind
-    ? !Number.isFinite(Date.parse(bind.expiresAt)) || now >= Date.parse(bind.expiresAt)
-    : false;
+  function methodAction(type: Method['type'], linked: boolean, only: boolean) {
+    const label = names[type];
+    if (linked && only) return <span className="method-only">唯一登录方式</span>;
+    if (linked)
+      return (
+        <button
+          type="button"
+          className="method-action"
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              await core(`/v1/me/login-methods/${type}`, { method: 'DELETE' });
+              await load();
+              onChange();
+              setNotice(`${label}已解绑。`);
+            })
+          }
+        >
+          解绑{label}
+        </button>
+      );
+    if (type === 'github')
+      return (
+        <a
+          className="method-action"
+          href={`${coreHref('/v1/auth/github')}?intent=link`}
+          onClick={(event) => {
+            if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)
+              rememberGitHubLink(account.id);
+          }}
+        >
+          关联 GitHub
+        </a>
+      );
+    const expanded = open === type;
+    return (
+      <button
+        type="button"
+        className="method-action"
+        aria-expanded={expanded}
+        disabled={busy}
+        onClick={() => setOpen(expanded ? null : type)}
+      >
+        {expanded ? '收起' : `关联${label}`}
+      </button>
+    );
+  }
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4 text-gray-900 dark:text-gray-100">
-      <h1 className="text-xl font-bold">账户设置</h1>
-      <p className="text-sm text-gray-500">当前账户：{account.nickname || account.id}</p>
+    <div className="account-settings mx-auto w-full max-w-3xl space-y-4 p-4">
+      <h1 className="text-xl font-bold">个人设置</h1>
+      {account.nickname && <p className="text-sm text-gray-500">{account.nickname}</p>}
       {error && (
         <p role="alert" className="text-sm text-red-500">
           {error}
@@ -83,125 +131,77 @@ export default function AccountSettings({
           {notice}
         </p>
       )}
-      <section className={section}>
-        <h2 className="font-semibold">登录方式</h2>
-        {methods === null ? (
-          <p>正在加载登录方式…</p>
-        ) : methods.length === 0 ? (
-          <p>暂无登录方式</p>
-        ) : (
-          <ul className="space-y-2">
-            {methods.map((method) => (
-              <li key={method.type} className="flex items-center justify-between gap-3">
-                <span>
-                  {names[method.type]}：{method.display}
-                </span>
-                <button
-                  disabled={busy}
-                  className="text-sm text-red-500"
-                  onClick={() =>
-                    void run(async () => {
-                      await core(`/v1/me/login-methods/${method.type}`, { method: 'DELETE' });
-                      await load();
-                      onChange();
-                      setNotice('已解绑登录方式。');
-                    })
-                  }
-                >
-                  解绑{names[method.type]}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <form
-          className="space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(async () => {
-              await core('/v1/auth/email/link', { method: 'POST', body: { email, code } });
-              setCode('');
-              await load();
-              onChange();
-              setNotice('邮箱已关联。');
-            });
-          }}
-        >
-          <label className="block text-sm">
-            关联邮箱
-            <input
-              className={input}
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
+      <section className={section} aria-labelledby="methods-heading">
+        <h2 id="methods-heading" className="font-semibold">
+          登录方式
+        </h2>
+        {loadFailed && (
           <button
             type="button"
-            className={button}
-            disabled={busy || !email}
-            onClick={() =>
-              void run(async () => {
-                await core('/v1/auth/email/link/request', { method: 'POST', body: { email } });
-                setNotice('验证码已发送，请查收邮箱。');
-              })
-            }
-          >
-            发送验证码
-          </button>
-          <label className="block text-sm">
-            邮箱验证码
-            <input
-              className={input}
-              inputMode="numeric"
-              pattern="[0-9]{6}"
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-          </label>
-          <button className={button} disabled={busy}>
-            关联邮箱
-          </button>
-        </form>
-        <a
-          className="block text-sm text-blue-500"
-          href={`${coreHref('/v1/auth/github')}?intent=link`}
-        >
-          关联 GitHub
-        </a>
-        <div>
-          <button
-            className={button}
+            className="method-action"
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                setBind(null);
-                const result = await core<{ code: string; expiresAt: string }>(
-                  '/v1/auth/bind-code',
-                  { method: 'POST' },
-                );
-                setNow(Date.now());
-                setBind(result);
+                await load();
               })
             }
           >
-            生成小程序绑定码
+            重试登录方式
           </button>
-          <p className="text-sm text-gray-500">
-            请在小程序中输入绑定码并明确确认关联。重新生成会使旧码失效。
-          </p>
-          {bind &&
-            (expired ? (
-              <p>绑定码已过期，请重新生成。</p>
-            ) : (
-              <p>
-                绑定码：<strong>{bind.code}</strong>，有效期至{' '}
-                {new Date(bind.expiresAt).toLocaleString()}
-              </p>
-            ))}
-        </div>
+        )}
+        {!loadFailed && methods === null && <p role="status">正在加载登录方式…</p>}
+        {methods && (
+          <ul className="method-list">
+            {(['email', 'wechat', 'github'] as const).map((type) => {
+              const current = methods.find((method) => method.type === type);
+              const label = names[type];
+              const expanded = open === type;
+              return (
+                <li key={type}>
+                  <div className="method-row">
+                    <div className="method-info">
+                      <strong>{label}</strong>
+                      <span>
+                        {current ? (type === 'wechat' ? '微信已关联' : current.display) : '未关联'}
+                      </span>
+                    </div>
+                    {methodAction(type, !!current, methods.length === 1)}
+                  </div>
+                  {!current && expanded && (
+                    <div className="method-panel">
+                      {type === 'email' ? (
+                        <EmailLinkForm
+                          busy={busy}
+                          run={run}
+                          setNotice={setNotice}
+                          onLinked={async () => {
+                            setOpen(null);
+                            await load();
+                            onChange();
+                            setNotice('邮箱已关联。');
+                          }}
+                        />
+                      ) : (
+                        <WeChatLinkPanel
+                          busy={busy}
+                          run={run}
+                          onCheck={async () => {
+                            const items = await load();
+                            if (items.some((method) => method.type === 'wechat')) {
+                              setOpen(null);
+                              onChange();
+                              setNotice('微信已关联。');
+                            } else setNotice('等待小程序确认关联。');
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
       <AccessTokens />
       <AccountData onLogout={onLogout} />
